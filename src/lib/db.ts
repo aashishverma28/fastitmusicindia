@@ -13,7 +13,11 @@ const globalForPrisma = global as unknown as {
 if (!globalForPrisma.pool && connectionString) {
   globalForPrisma.pool = new Pool({
     connectionString,
-    ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
+    ssl:
+      process.env.NODE_ENV === "production" ||
+      connectionString.includes("supabase.com")
+        ? { rejectUnauthorized: false }
+        : false,
   });
 }
 

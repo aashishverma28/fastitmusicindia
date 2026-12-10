@@ -29,9 +29,10 @@ export default async function EmployeeApplicationDetailPage({ params }: { params
   // Fetch user if approved
   let linkedUser = null;
   const data = application.applicantData as any;
-  if (application.status === "APPROVED") {
-    linkedUser = await prisma.user.findUnique({
-      where: { email: data.email || data.contactEmail }
+  const applicantEmail = String(data.email || data.contactEmail || "").trim();
+  if (application.status === "APPROVED" && applicantEmail) {
+    linkedUser = await prisma.user.findFirst({
+      where: { email: { equals: applicantEmail, mode: "insensitive" } }
     });
   }
 
@@ -75,7 +76,7 @@ export default async function EmployeeApplicationDetailPage({ params }: { params
               <div className="space-y-1">
                  <p className="text-[10px] font-black uppercase tracking-[0.2em]" style={{ color: "rgba(255,136,182,0.6)" }}>Account Issued</p>
                  <h2 className="text-2xl font-black text-white italic" style={{ fontFamily: "Epilogue" }}>
-                   @{linkedUser.username || linkedUser.email.split('@')[0]}
+                   {linkedUser.username || `@${linkedUser.email.split('@')[0]}`}
                  </h2>
                  <p className="text-sm text-white/40">{linkedUser.email}</p>
               </div>

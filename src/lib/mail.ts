@@ -16,11 +16,11 @@ const FROM_EMAIL = "Fastit Music India <onboarding@fastitmusic.in>";
  * Sends an approval email to the applicant with their new credentials.
  */
 export async function sendApprovalEmail(
-  email: string, 
-  password: string, 
+  email: string,
+  password: string,
   username: string
 ) {
-  const loginUrl = `${process.env.NEXTAUTH_URL || "http://localhost:3000"}/login`;
+  const loginUrl = `${process.env.NEXTAUTH_URL || "https://fastitmusic.in"}/login`;
 
   const html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
@@ -30,7 +30,7 @@ export async function sendApprovalEmail(
       
       <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
         <p style="margin: 0; font-size: 14px; color: #666;">Login Credentials:</p>
-        <p style="margin: 10px 0 0 0;"><strong>Username:</strong> ${username}</p>
+        <p style="margin: 10px 0 0 0;"><strong>Email / Username:</strong> ${email} (or ${username})</p>
         <p style="margin: 5px 0 0 0;"><strong>Password:</strong> <code style="background: #eee; padding: 2px 4px; border-radius: 4px;">${password}</code></p>
       </div>
 
@@ -78,11 +78,11 @@ export async function sendApprovalEmail(
  * Sends a password reset email to the user with their new temporary password.
  */
 export async function sendPasswordResetEmail(
-  email: string, 
+  email: string,
   newPassword: string,
   username?: string
 ) {
-  const loginUrl = `${process.env.NEXTAUTH_URL || "http://localhost:3000"}/login`;
+  const loginUrl = `${process.env.NEXTAUTH_URL || "https://fastitmusic.in"}/login`;
 
   const html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
@@ -92,7 +92,7 @@ export async function sendPasswordResetEmail(
       
       <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
         <p style="margin: 0; font-size: 14px; color: #666;">Your New Login Credentials:</p>
-        <p style="margin: 10px 0 0 0;"><strong>Username / Email:</strong> ${username || email}</p>
+        <p style="margin: 10px 0 0 0;"><strong>Email / Username:</strong> ${email}${username ? ` (or ${username})` : ""}</p>
         <p style="margin: 5px 0 0 0;"><strong>New Password:</strong> <code style="background: #eee; padding: 2px 4px; border-radius: 4px;">${newPassword}</code></p>
       </div>
 
@@ -145,7 +145,7 @@ export async function sendReleaseRejectionEmail(
   userName: string,
   adminFeedback?: string
 ) {
-  const dashboardUrl = `${process.env.NEXTAUTH_URL || "http://localhost:3000"}/dashboard`;
+  const dashboardUrl = `${process.env.NEXTAUTH_URL || "https://fastitmusic.in"}/dashboard`;
 
   const html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">

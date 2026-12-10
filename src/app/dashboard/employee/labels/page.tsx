@@ -109,7 +109,7 @@ export default function EmployeeLabelsPage() {
                     {label.labelProfile?.labelName || label.username || label.email.split('@')[0]}
                   </p>
                   <p className="text-[10px] uppercase tracking-wider mt-0.5 text-white/40">
-                    @{label.username || label.email.split('@')[0]} • {label.email}
+                    {label.username || `@${label.email.split('@')[0]}`} • {label.email}
                   </p>
                 </div>
               </div>

@@ -107,15 +107,15 @@ export default function ForgotPasswordPage() {
               )}
 
               <div className="space-y-2">
-                <label className="text-sm font-bold text-white/80 ml-1">Email Address</label>
+                <label className="text-sm font-bold text-white/80 ml-1">Email Address or Username</label>
                 <div className="relative">
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/30" />
                   <input 
-                    type="email" 
+                    type="text" 
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    placeholder="name@example.com"
+                    placeholder="name@fastitmusic.in or your email"
                     className="w-full bg-black/50 border border-white/10 rounded-xl py-4 pl-12 pr-4 text-white placeholder:text-white/20 focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all outline-none"
                   />
                 </div>

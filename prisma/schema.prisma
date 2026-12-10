@@ -178,6 +178,7 @@ model Release {
   label           LabelProfile? @relation(fields: [labelId], references: [id])
   title           String
   type            String        // Single, EP, Album
+  albumTitle      String?
   coverArtUrl     String?
   genre           String
   subGenre        String?

@@ -111,13 +111,22 @@ export async function POST(req: Request) {
       }
     }
 
-    const email = applicantData.email || applicantData.contactEmail;
-    const phone = applicantData.phone || applicantData.contactPhone;
+    const rawEmail = applicantData.email || applicantData.contactEmail;
+    const email = typeof rawEmail === "string" ? rawEmail.trim() : "";
+    const rawPhone = applicantData.phone || applicantData.contactPhone;
+    const phone = typeof rawPhone === "string" ? rawPhone.trim() : "";
 
-    // 1. Check if User already exists (Only if email is valid)
+    if (typeof applicantData.email === "string") {
+      applicantData.email = applicantData.email.trim();
+    }
+    if (typeof applicantData.contactEmail === "string") {
+      applicantData.contactEmail = applicantData.contactEmail.trim();
+    }
+
+    // 1. Check if User already exists (case-insensitively)
     if (email) {
-      const existingUser = await prisma.user.findUnique({
-         where: { email }
+      const existingUser = await prisma.user.findFirst({
+        where: { email: { equals: email, mode: "insensitive" } },
       });
 
       if (existingUser) {

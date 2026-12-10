@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { authOptions, generateUniqueUsername } from "@/lib/auth";
 import bcrypt from "bcryptjs";
 
 export const dynamic = "force-dynamic";
@@ -95,7 +95,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { stageName, email, fullName, password, bio } = await req.json();
+    const { stageName, email: rawEmail, fullName, password, bio } = await req.json();
+    const email = typeof rawEmail === "string" ? rawEmail.trim() : "";
 
     if (!stageName || !email || !fullName) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -107,8 +108,10 @@ export async function POST(req: Request) {
 
     if (!label) return NextResponse.json({ error: "Label not found" }, { status: 404 });
 
-    // Check if user already exists
-    const existingUser = await prisma.user.findUnique({ where: { email } });
+    // Check if user already exists (case-insensitively)
+    const existingUser = await prisma.user.findFirst({
+      where: { email: { equals: email, mode: "insensitive" } },
+    });
     if (existingUser) {
       // If user exists, check if they have an artist profile
       let artistProfile = await prisma.artistProfile.findUnique({ where: { userId: existingUser.id } });
@@ -135,7 +138,7 @@ export async function POST(req: Request) {
 
     // Create new user and artist profile
     const hashedPassword = await bcrypt.hash(password || "Fastit123!", 12);
-    const username = `${stageName.toLowerCase().replace(/\s+/g, '')}@fastitmusic.in`;
+    const username = await generateUniqueUsername(prisma, stageName);
 
     const newUser = await prisma.user.create({
       data: {

@@ -109,7 +109,7 @@ export default function EmployeeArtistsPage() {
                     {artist.artistProfile?.stageName || artist.username || artist.email.split('@')[0]}
                   </p>
                   <p className="text-[10px] uppercase tracking-wider mt-0.5 text-white/40">
-                    @{artist.username || artist.email.split('@')[0]} • {artist.email}
+                    {artist.username || `@${artist.email.split('@')[0]}`} • {artist.email}
                   </p>
                 </div>
               </div>

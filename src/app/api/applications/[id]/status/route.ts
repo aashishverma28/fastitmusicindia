@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import crypto from "crypto";
 import { prisma } from "@/lib/db";
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { authOptions, generateUniqueUsername } from "@/lib/auth";
 import * as bcrypt from "bcryptjs";
 import { sendApprovalEmail } from "@/lib/mail";
 
@@ -46,7 +47,11 @@ export async function PATCH(
       // 2. If APPROVED, check/create User and Profile
       if (status === "APPROVED") {
         const data = application.applicantData as any;
-        const email = data.email || data.contactEmail;
+        const email = String(data.email || data.contactEmail || "").trim();
+
+        if (!email) {
+          throw new Error("Applicant email is missing on this application.");
+        }
         
         let user = await tx.user.findFirst({
           where: { email: { equals: email, mode: "insensitive" } },
@@ -58,10 +63,12 @@ export async function PATCH(
         if (!user) {
           isNewUser = true;
           // Generate temporary password
-          tempPassword = Math.random().toString(36).slice(-10);
+          tempPassword = crypto.randomBytes(6).toString("hex");
           const hashedPassword = await bcrypt.hash(tempPassword, 10);
-          const baseName = (data.stageName || data.labelName || email.split("@")[0]).replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
-          username = `${baseName}@fastitmusic.in`;
+          username = await generateUniqueUsername(
+            tx,
+            data.stageName || data.labelName || email.split("@")[0]
+          );
 
           user = await tx.user.create({
             data: {
@@ -117,24 +124,12 @@ export async function PATCH(
             }
           });
         } else {
-          // If user exists but credentials haven't been sent successfully before, 
-          // we might want to regenerate or just use a known password. 
-          // For now, we skip password reset but still queue the email block if needed.
           username = user.username || "";
         }
 
-        // 3. Mark credentials as sent (this will be finalized if transaction completes)
-        // We only set this to true if we are about to attempt the email send
-        if (!application.credentialsSent || isNewUser) {
-          await tx.application.update({
-            where: { id },
-            data: { credentialsSent: true },
-          });
-
-          // Store credentials to send email AFTER transaction
-          if (isNewUser) {
-            credentials = { email, tempPassword, username };
-          }
+        // Store credentials to send email AFTER transaction
+        if (isNewUser) {
+          credentials = { email: user.email, tempPassword, username };
         }
       }
 
@@ -142,16 +137,23 @@ export async function PATCH(
     });
 
     // 4. Send Email AFTER Transaction is committed successfully
+    let finalApplication = result.application;
     if (result.credentials) {
       const { email, tempPassword, username } = result.credentials;
-      console.log(`[AUTH] User created: ${email} | Temporary Password: ${tempPassword}`);
+      console.log(`[AUTH] User created: ${email} | Username: ${username}`);
       
-      // Fire and forget or await? Safer to await but non-blocking for the user response if desired.
-      // Here we await to ensure we catch any errors in logs.
-      await sendApprovalEmail(email, tempPassword, username);
+      const mailResult = await sendApprovalEmail(email, tempPassword, username);
+      if (mailResult.success) {
+        finalApplication = await prisma.application.update({
+          where: { id },
+          data: { credentialsSent: true },
+        });
+      } else {
+        console.error("[AUTH] Failed to send approval email for:", email, mailResult.error);
+      }
     }
 
-    return NextResponse.json({ success: true, application: result.application });
+    return NextResponse.json({ success: true, application: finalApplication });
   } catch (error: any) {
     console.error("Status update error:", error);
     return NextResponse.json({ 

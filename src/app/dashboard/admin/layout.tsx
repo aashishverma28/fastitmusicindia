@@ -15,7 +15,8 @@ import {
   X,
   Building2,
   Search,
-  Briefcase
+  Briefcase,
+  KeyRound
 } from "lucide-react";
 import NotificationBell from "@/components/layout/NotificationBell";
 import { useState, useEffect } from "react";
@@ -55,7 +56,8 @@ export default function AdminDashboardLayout({
     { name: "Artists",       href: "/dashboard/admin/artists",      icon: Users },
     { name: "Labels",        href: "/dashboard/admin/labels",       icon: Building2 },
     { name: "Payments",      href: "/dashboard/admin/payments",     icon: CreditCard },
-    { name: "Staff Access",  href: "/dashboard/admin/staff",        icon: Settings },
+    { name: "Staff Access",   href: "/dashboard/admin/staff",        icon: Settings },
+    { name: "Creator Access", href: "/dashboard/admin/creators",     icon: KeyRound },
     { name: "Hiring / Jobs",  href: "/dashboard/admin/jobs",         icon: Briefcase },
   ];
 

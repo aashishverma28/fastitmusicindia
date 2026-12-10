@@ -59,7 +59,7 @@ export default async function AdminLabelsPage() {
                   )}
                 </h3>
                 <p className="text-white/50 text-sm">
-                  Contact: {label.contactPersonName} • <span className="text-primary/60 font-mono">@{label.user.username || label.user.email.split('@')[0]}</span>
+                  Contact: {label.contactPersonName} • <span className="text-primary/60 font-mono">{label.user.username || `@${label.user.email.split('@')[0]}`}</span>
                 </p>
                 <div className="flex flex-wrap gap-3 mt-2 text-xs text-white/40">
                   <span className="flex items-center gap-1"><Mail className="w-3 h-3" /> {label.user.email}</span>

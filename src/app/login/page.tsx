@@ -31,11 +31,18 @@ export default function LoginPage() {
       });
 
       if (res?.error) {
-        setError("Invalid email or password. Please try again.");
+        setError(
+          res.error === "CredentialsSignin"
+            ? "Invalid email or password. Please try again."
+            : res.error
+        );
+      } else if (!res?.ok) {
+        setError("Unable to sign in right now. Please try again.");
       } else {
         // Redirection should be handled based on role, 
         // but for now we redirect to a common check
         router.push("/dashboard-redirect");
+        router.refresh();
       }
     } catch (err) {
       setError("An unexpected error occurred. Please try again later.");

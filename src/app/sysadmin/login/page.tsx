@@ -30,8 +30,11 @@ export default function AdminLoginPage() {
 
       if (res?.error) {
         setError(res.error === "CredentialsSignin" ? "Invalid email or password." : res.error);
+      } else if (!res?.ok) {
+        setError("Unable to sign in right now. Please try again.");
       } else {
         router.push("/dashboard/admin");
+        router.refresh();
       }
     } catch (err) {
       setError("An unexpected error occurred. Please try again later.");

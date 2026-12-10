@@ -58,7 +58,7 @@ export default async function AdminArtistsPage() {
                     </span>
                   )}
                 </h3>
-                <p className="text-white/50 text-sm">{artist.fullName} <span className="text-primary/60 font-mono ml-2">@{artist.user.username || artist.user.email.split('@')[0]}</span></p>
+                <p className="text-white/50 text-sm">{artist.fullName} <span className="text-primary/60 font-mono ml-2">{artist.user.username || `@${artist.user.email.split('@')[0]}`}</span></p>
                 <div className="flex flex-wrap gap-3 mt-2 text-xs text-white/40">
                   <span className="flex items-center gap-1"><Mail className="w-3 h-3" /> {artist.user.email}</span>
                   <span className="flex items-center gap-1"><Phone className="w-3 h-3" /> {artist.phone}</span>

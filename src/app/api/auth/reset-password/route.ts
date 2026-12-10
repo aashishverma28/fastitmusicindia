@@ -1,34 +1,34 @@
 import { NextResponse } from "next/server";
+import crypto from "crypto";
 import { prisma as db } from "@/lib/db";
 import bcrypt from "bcryptjs";
+import { findUserByIdentifier, normalizeLoginIdentifier } from "@/lib/auth";
 import { sendPasswordResetEmail } from "@/lib/mail";
 
 export async function POST(req: Request) {
   try {
-    const { email } = await req.json();
+    const body = await req.json().catch(() => null);
+    const identifier = normalizeLoginIdentifier(body?.email);
 
-    if (!email) {
+    if (!identifier) {
       return NextResponse.json(
-        { success: false, message: "Email is required" },
+        { success: false, message: "Email or username is required" },
         { status: 400 }
       );
     }
 
-    // Find the user case-insensitively
-    const user = await db.user.findFirst({
-      where: { email: { equals: email, mode: "insensitive" } },
-    });
+    const user = await findUserByIdentifier(identifier);
 
     if (!user) {
-      // Return success anyway to prevent email enumeration
+      // Return success anyway to prevent account enumeration
       return NextResponse.json({
         success: true,
         message: "If an account exists, a password reset email has been sent.",
       });
     }
 
-    // Generate a new random password (16 chars)
-    const newPassword = Math.random().toString(36).slice(-8) + Math.random().toString(36).slice(-8);
+    // Generate a clean, unambiguous temporary password
+    const newPassword = crypto.randomBytes(6).toString("hex");
     const passwordHash = await bcrypt.hash(newPassword, 10);
 
     // Update the user
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
       data: { passwordHash },
     });
 
-    // Send the email
+    // Send the email to the user's registered email address
     const emailResult = await sendPasswordResetEmail(user.email, newPassword, user.username || undefined);
 
     if (!emailResult.success) {

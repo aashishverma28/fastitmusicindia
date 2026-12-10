@@ -1,0 +1,160 @@
+/* Scoped Fastit Music India Creator Portal styles — zero side effects on public routes */
+
+body:has(.creator-portal-root) > header,
+body:has(.creator-portal-root) > footer,
+body:has(.creator-portal-root) > .noise-bg {
+  display: none !important;
+}
+
+.creator-portal-root {
+  --cp-bg: #080809;
+  --cp-card: #111113;
+  --cp-card-alpha: rgba(17, 17, 19, 0.88);
+  --cp-surface: #161619;
+  --cp-surface-hover: #1d1e24;
+  --cp-fg: #ffffff;
+  --cp-fg-muted: rgba(255, 255, 255, 0.7);
+  --cp-fg-subtle: rgba(255, 255, 255, 0.45);
+  --cp-border: rgba(255, 255, 255, 0.1);
+  --cp-border-strong: rgba(255, 255, 255, 0.22);
+  --cp-pink: #f00a88;
+  --cp-yellow: #ffc301;
+  --cp-amber: #ffab00;
+  --cp-blue: #00b0fc;
+
+  color-scheme: dark;
+  background-color: var(--cp-bg);
+  color: var(--cp-fg);
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+.creator-portal-root h1,
+.creator-portal-root h2,
+.creator-portal-root h3,
+.creator-portal-root h4 {
+  font-family: var(--font-epilogue), ui-sans-serif, system-ui, sans-serif;
+}
+
+.cp-pop-stripes {
+  background: linear-gradient(
+    to right,
+    #f00a88 0% 30%,
+    #ffc301 30% 50%,
+    #ffffff 50% 80%,
+    #ffab00 80% 90%,
+    #00b0fc 90% 100%
+  );
+}
+
+.cp-gradient-text {
+  background: linear-gradient(
+    135deg,
+    #f00a88 0% 35%,
+    #ffc301 35% 65%,
+    #00b0fc 65% 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cp-glass {
+  background: var(--cp-card-alpha);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--cp-border);
+}
+
+.cp-card-neubrutalist {
+  background: rgba(17, 17, 19, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 8px 8px 0px 0px #f00a88;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cp-card-neubrutalist:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 11px 11px 0px 0px #f00a88;
+}
+
+.cp-btn-portal {
+  background: linear-gradient(90deg, #f00a88 0%, #ffc301 100%);
+  color: #080809;
+  border: 2px solid #ffffff;
+  box-shadow: 4px 4px 0px 0px #f00a88;
+  font-family: var(--font-epilogue), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cp-btn-portal:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px 0px #f00a88;
+  filter: brightness(1.06);
+}
+
+.cp-btn-portal:active:not(:disabled) {
+  transform: translate(0, 0);
+  box-shadow: 2px 2px 0px 0px #f00a88;
+}
+
+.cp-btn-gradient {
+  background: linear-gradient(135deg, #f00a88 0%, #ffc301 52%, #00b0fc 100%);
+  color: #080809;
+  border: 2px solid #ffffff;
+  box-shadow: 3px 3px 0px 0px rgba(255, 255, 255, 0.9);
+  font-family: var(--font-epilogue), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cp-btn-gradient:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0px 0px #f00a88;
+  filter: brightness(1.06);
+}
+
+.cp-input {
+  background-color: var(--cp-surface);
+  color: var(--cp-fg);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cp-input::placeholder {
+  color: rgba(255, 255, 255, 0.36);
+}
+
+.cp-input:focus {
+  outline: none;
+  border-color: #f00a88;
+  box-shadow: 0 0 0 2px rgba(240, 10, 136, 0.2);
+}
+
+.cp-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.cp-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.cp-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cp-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+}
