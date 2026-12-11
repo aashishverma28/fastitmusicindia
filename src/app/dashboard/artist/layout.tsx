@@ -1,6 +1,6 @@
 "use client";
 
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { 
@@ -16,10 +16,12 @@ import {
   Search,
   ChevronRight,
   Headphones,
-  Calendar
+  Calendar,
+  Link2
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import NotificationBell from "@/components/layout/NotificationBell";
+import DashboardProfileMenu from "@/components/layout/DashboardProfileMenu";
 
 export default function ArtistDashboardLayout({
   children,
@@ -52,6 +54,7 @@ export default function ArtistDashboardLayout({
   const menuItems = [
     { name: "Overview", href: "/dashboard/artist", icon: LayoutDashboard },
     { name: "My Releases", href: "/dashboard/artist/releases", icon: Music },
+    { name: "Services", href: "/dashboard/artist/services", icon: Link2 },
     { name: "Global Analytics", href: "/dashboard/artist/analytics", icon: TrendingUp },
     { name: "Payments", href: "/dashboard/artist/payments", icon: DollarSign },
   ];
@@ -115,7 +118,11 @@ export default function ArtistDashboardLayout({
              <Settings className="w-5 h-5 text-foreground/40 group-hover:text-foreground" />
              {isSidebarOpen && <span className="font-bold text-sm text-foreground/60 group-hover:text-foreground">Settings</span>}
           </Link>
-          <button className="flex items-center gap-3 p-3 w-full rounded-xl hover:bg-red-500/10 group transition-all">
+          <button
+            type="button"
+            onClick={() => signOut({ callbackUrl: "/login" })}
+            className="flex items-center gap-3 p-3 w-full rounded-xl hover:bg-red-500/10 group transition-all cursor-pointer"
+          >
             <LogOut className="w-5 h-5 text-foreground/40 group-hover:text-red-500" />
             {isSidebarOpen && <span className="font-bold text-sm text-foreground/60 group-hover:text-foreground">Logout</span>}
           </button>
@@ -125,7 +132,7 @@ export default function ArtistDashboardLayout({
       {/* Main Content */}
       <main className="flex-grow flex flex-col h-screen overflow-hidden">
         {/* Header */}
-        <header className="h-16 border-b border-foreground/5 flex items-center justify-between px-8 bg-background/50 backdrop-blur-md">
+        <header className="relative z-30 h-16 border-b border-foreground/5 flex items-center justify-between px-8 bg-background/50 backdrop-blur-md">
           <div className="flex items-center gap-4">
              <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 hover:bg-foreground/5 rounded-lg text-foreground/40">
                 <Menu className="w-5 h-5" />
@@ -146,15 +153,15 @@ export default function ArtistDashboardLayout({
                 <span className="text-[10px] font-black uppercase tracking-widest text-foreground/60">Live Analytics</span>
              </div>
              <NotificationBell />
-             <div className="flex items-center gap-3 cursor-pointer group">
-                <div className="text-right hidden sm:block">
-                   <p className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">{session.user.username || "Artist Profile"}</p>
-                   <p className="text-[10px] text-foreground/30 font-black uppercase tracking-widest">Verified Artist</p>
-                </div>
-                <div className="w-10 h-10 rounded-full bg-background border border-foreground/10 overflow-hidden flex items-center justify-center font-black text-xs text-primary group-hover:border-primary/50 transition-all">
-                   {session.user.username?.[0].toUpperCase() || "A"}
-                </div>
-             </div>
+             <DashboardProfileMenu
+               role="ARTIST"
+               fallbackName={session.user.name || session.user.email?.split("@")[0] || "Artist Profile"}
+               fallbackSubtitle="Artist Account"
+               accent="primary"
+               profileHref="/dashboard/artist/profile"
+               settingsHref="/dashboard/artist/settings"
+               supportHref="/dashboard/artist/support"
+             />
           </div>
         </header>
 

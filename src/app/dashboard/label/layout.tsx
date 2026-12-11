@@ -1,6 +1,6 @@
 "use client";
 
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { 
@@ -16,9 +16,11 @@ import {
   ChevronRight,
   TrendingUp,
   Files,
-  Search
+  Search,
+  Link2
 } from "lucide-react";
 import NotificationBell from "@/components/layout/NotificationBell";
+import DashboardProfileMenu from "@/components/layout/DashboardProfileMenu";
 import { useState, useEffect } from "react";
 
 export default function LabelDashboardLayout({
@@ -63,6 +65,7 @@ export default function LabelDashboardLayout({
     { name: "Executive Summary", href: "/dashboard/label", icon: LayoutDashboard },
     { name: "Artist Roster", href: "/dashboard/label/roster", icon: Users },
     { name: "Catalog", href: "/dashboard/label/catalog", icon: Music },
+    { name: "Services", href: "/dashboard/label/services", icon: Link2 },
     { name: "Statements", href: "/dashboard/label/statements", icon: Files },
     { name: "Royalties", href: "/dashboard/label/royalties", icon: DollarSign },
   ];
@@ -117,7 +120,11 @@ export default function LabelDashboardLayout({
              <Settings className="w-5 h-5 text-foreground/40 group-hover:text-foreground" />
              {isSidebarOpen && <span className="font-bold text-sm text-foreground/60 group-hover:text-foreground">Settings</span>}
           </Link>
-          <button className="flex items-center gap-3 p-3 w-full rounded-xl hover:bg-red-500/10 group transition-all">
+          <button
+            type="button"
+            onClick={() => signOut({ callbackUrl: "/login" })}
+            className="flex items-center gap-3 p-3 w-full rounded-xl hover:bg-red-500/10 group transition-all cursor-pointer"
+          >
             <LogOut className="w-5 h-5 text-foreground/40 group-hover:text-red-500" />
             {isSidebarOpen && <span className="font-bold text-sm text-foreground/60 group-hover:text-foreground">Logout</span>}
           </button>
@@ -127,7 +134,7 @@ export default function LabelDashboardLayout({
       {/* Main Content */}
       <main className="flex-grow flex flex-col h-screen overflow-hidden">
         {/* Header */}
-        <header className="h-16 border-b border-foreground/5 flex items-center justify-between px-8 bg-background/50 backdrop-blur-md">
+        <header className="relative z-30 h-16 border-b border-foreground/5 flex items-center justify-between px-8 bg-background/50 backdrop-blur-md">
            <div className="flex items-center gap-4">
              <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 hover:bg-foreground/5 rounded-lg text-foreground/40">
                 <Menu className="w-5 h-5" />
@@ -145,15 +152,14 @@ export default function LabelDashboardLayout({
 
           <div className="flex items-center gap-6">
              <NotificationBell />
-             <div className="flex items-center gap-3 group cursor-pointer">
-                <div className="text-right hidden sm:block">
-                   <p className="text-xs font-bold text-foreground group-hover:text-secondary transition-colors">{session.user.username || "Label Account"}</p>
-                   <p className="text-[10px] text-foreground/30 font-black uppercase tracking-widest">Verified Distribution</p>
-                </div>
-                <div className="w-10 h-10 rounded-full bg-background border border-foreground/10 flex items-center justify-center font-black text-xs text-secondary group-hover:border-secondary/50 transition-all">
-                   {session.user.username?.[0].toUpperCase() || "L"}
-                </div>
-             </div>
+             <DashboardProfileMenu
+               role="LABEL"
+               fallbackName={session.user.name || session.user.email?.split("@")[0] || "Label Account"}
+               fallbackSubtitle="Label Suite"
+               accent="secondary"
+               profileHref="/dashboard/label/profile"
+               settingsHref="/dashboard/label/settings"
+             />
           </div>
         </header>
 

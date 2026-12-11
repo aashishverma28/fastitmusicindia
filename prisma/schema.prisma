@@ -37,6 +37,7 @@ model User {
   notifications Notification[]
   supportTickets SupportTicket[]
   messages      TicketMessage[]
+  serviceRequests ServiceRequest[]
 }
 
 model ArtistProfile {
@@ -80,6 +81,7 @@ model ArtistProfile {
 
   releases          Release[]
   revenues          Revenue[]
+  serviceRequests   ServiceRequest[]
 
   labelId           String?
   label             LabelProfile? @relation(fields: [labelId], references: [id])
@@ -130,6 +132,7 @@ model LabelProfile {
   releases            Release[]
   revenues            Revenue[]
   rosterArtists       ArtistProfile[]
+  serviceRequests     ServiceRequest[]
 }
 
 enum ApplicationType {
@@ -210,6 +213,7 @@ model Release {
   tracks          Track[]
   distribution    DistributionPlatform[]
   revenues        Revenue[]
+  serviceRequests ServiceRequest[]
 }
 
 model Track {
@@ -435,5 +439,48 @@ model JobApplication {
   pitch        String   @db.Text
   status       String   @default("PENDING")
   createdAt    DateTime @default(now())
+}
+
+enum ServiceRequestType {
+  INSTAGRAM_REEL_LINK
+  DSP_ARTIST_LINK
+}
+
+enum ServiceRequestStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+}
+
+model ServiceRequest {
+  id                  String               @id @default(cuid())
+  requesterUserId     String
+  requester           User                 @relation(fields: [requesterUserId], references: [id], onDelete: Cascade)
+  artistId            String
+  artist              ArtistProfile        @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  labelId             String?
+  label               LabelProfile?        @relation(fields: [labelId], references: [id], onDelete: SetNull)
+  releaseId           String?
+  release             Release?             @relation(fields: [releaseId], references: [id], onDelete: SetNull)
+  serviceType         ServiceRequestType
+  platforms           String
+  instagramHandle     String?
+  instagramUrl        String?
+  spotifyArtistUrl    String?
+  appleMusicArtistUrl String?
+  createNewProfile    Boolean              @default(false)
+  trackOrIsrc         String?
+  notes               String?              @db.Text
+  status              ServiceRequestStatus @default(PENDING)
+  adminNotes          String?              @db.Text
+  reviewedBy          String?
+  resolvedAt          DateTime?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  @@index([artistId])
+  @@index([labelId])
+  @@index([status])
 }
 
