@@ -163,9 +163,12 @@ model Application {
 enum ReleaseStatus {
   DRAFT
   SUBMITTED
+  UNDER_PROCESS
   UNDER_REVIEW
+  VERIFIED
   APPROVED
   LIVE
+  CHANGES_REQUESTED
   REJECTED
   TAKEN_DOWN
 }
@@ -190,6 +193,7 @@ model Release {
   isExplicit      Boolean       @default(false)
   moodTags        String?       // Comma separated
   status          ReleaseStatus @default(DRAFT)
+  allowEdit       Boolean       @default(false)
   adminFeedback   String?       @db.Text
   isrc            String?
   upc             String?
@@ -198,6 +202,7 @@ model Release {
   appleMusicUrl   String?
   ytMusicUrl      String?
   jioSaavnUrl     String?
+  smartlinkSlug   String?       @unique
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 

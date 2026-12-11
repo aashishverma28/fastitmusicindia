@@ -17,6 +17,7 @@ import {
   PlusCircle
 } from "lucide-react";
 import Link from "next/link";
+import { getReleaseStatusMeta } from "@/lib/release-status";
 
 export default async function ArtistDashboardPage() {
   const session = await getServerSession(authOptions);
@@ -146,7 +147,9 @@ export default async function ArtistDashboardPage() {
           </div>
 
           <div className="space-y-4">
-             {artistProfile.releases.length > 0 ? artistProfile.releases.map((rel) => (
+             {artistProfile.releases.length > 0 ? artistProfile.releases.map((rel) => {
+               const statusMeta = getReleaseStatusMeta(rel.status);
+               return (
                <div key={rel.id} className="glass p-4 rounded-2xl border border-white/5 flex items-center gap-4 group hover:bg-white/[0.02] transition-all">
                   <div className="w-14 h-14 rounded-xl bg-white/5 overflow-hidden flex-shrink-0 relative">
                      {rel.coverArtUrl ? (
@@ -157,11 +160,12 @@ export default async function ArtistDashboardPage() {
                   </div>
                   <div className="flex-grow min-w-0">
                      <h4 className="font-bold text-white text-sm truncate group-hover:text-primary transition-colors">{rel.title}</h4>
-                     <p className="text-[10px] text-white/40 font-mono tracking-tighter uppercase">{rel.type} • {rel.status}</p>
+                     <p className="text-[10px] text-white/40 font-mono tracking-tighter uppercase">{rel.type} • {statusMeta.label}</p>
                   </div>
-                  <div className={`w-2 h-2 rounded-full ${rel.status === "LIVE" ? "bg-green-400" : "bg-yellow-500 animate-pulse"}`}></div>
+                  <div className={`w-2 h-2 rounded-full ${statusMeta.dotClass} ${rel.status === "UNDER_PROCESS" || rel.status === "UNDER_REVIEW" ? "animate-pulse" : ""}`}></div>
                </div>
-             )) : (
+               );
+             }) : (
                <div className="glass p-8 rounded-[2rem] border border-white/5 text-center space-y-4">
                   <Music className="w-10 h-10 text-white/5 mx-auto" />
                   <p className="text-xs font-bold text-white/20 italic">No releases found in your catalog.</p>

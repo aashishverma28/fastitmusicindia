@@ -13,15 +13,26 @@ import {
   Tag,
   Disc,
   Download,
+  Clock,
+  ShieldCheck,
+  BadgeCheck,
+  AlertCircle,
 } from "lucide-react";
 import { formatDuration } from "@/lib/release-form";
+import { getReleaseStatusMeta, RELEASE_REVIEW_PIPELINE } from "@/lib/release-status";
+import AdminLiveReleaseTools from "@/components/admin/AdminLiveReleaseTools";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminReleaseDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ updated?: string; status?: string }>;
 }) {
   const { id } = await params;
+  const resolvedSearchParams = await searchParams;
   const session = await getServerSession(authOptions);
 
   if (!session || session.user.role !== "ADMIN") {
@@ -35,6 +46,18 @@ export default async function AdminReleaseDetailPage({
       label: true,
       tracks: {
         orderBy: { trackNumber: "asc" },
+      },
+      revenues: {
+        orderBy: { createdAt: "desc" },
+        include: {
+          track: {
+            select: {
+              id: true,
+              trackNumber: true,
+              title: true,
+            },
+          },
+        },
       },
     },
   });
@@ -53,8 +76,54 @@ export default async function AdminReleaseDetailPage({
     );
   }
 
+  const currentMeta = getReleaseStatusMeta(release.status);
+  const pipelineIndex = RELEASE_REVIEW_PIPELINE.indexOf(
+    release.status === "UNDER_REVIEW" ? "UNDER_PROCESS" : (release.status as any)
+  );
+  const showUpdatedBanner = resolvedSearchParams?.updated === "true";
+  const updatedMeta = resolvedSearchParams?.status
+    ? getReleaseStatusMeta(resolvedSearchParams.status)
+    : currentMeta;
+
+  const stageActions = [
+    {
+      status: "UNDER_PROCESS",
+      label: "Under Process",
+      hint: "Audio & metadata inspection active",
+      buttonClass:
+        "bg-yellow-500/15 text-yellow-400 border border-yellow-500/30 hover:bg-yellow-500 hover:text-black",
+    },
+    {
+      status: "VERIFIED",
+      label: "Verified",
+      hint: "Credits, rights & .wav QC verified",
+      buttonClass:
+        "bg-cyan-400/15 text-cyan-300 border border-cyan-400/30 hover:bg-cyan-400 hover:text-black",
+    },
+    {
+      status: "APPROVED",
+      label: "Approve Release",
+      hint: "Ready for global DSP distribution",
+      buttonClass: "btn-gradient text-black shadow-lg shadow-primary/20",
+    },
+    {
+      status: "LIVE",
+      label: "Mark Live",
+      hint: "Published live on streaming stores",
+      buttonClass:
+        "bg-green-500/15 text-green-400 border border-green-500/30 hover:bg-green-500 hover:text-black",
+    },
+  ];
+
   return (
     <div className="space-y-8 pb-20">
+      {showUpdatedBanner && (
+        <div className="p-4 rounded-2xl bg-green-500/10 border border-green-500/20 flex items-center gap-3 text-green-400 text-sm font-bold">
+          <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
+          Release status updated to <span className="uppercase">{updatedMeta.label}</span>.
+        </div>
+      )}
+
       {/* Header & Back Button */}
       <div className="flex items-center gap-4">
         <Link
@@ -68,8 +137,50 @@ export default async function AdminReleaseDetailPage({
             Release <span className="text-secondary">Review</span>
           </h1>
           <p className="text-white/40 text-sm font-sans tracking-tight">
-            Evaluate audio masters, credits, and metadata before approval.
+            Evaluate audio masters, credits, and metadata across review stages.
           </p>
+        </div>
+      </div>
+
+      {/* Review Pipeline Bar */}
+      <div className="glass p-6 rounded-[2rem] border border-white/5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          {RELEASE_REVIEW_PIPELINE.map((stage, idx) => {
+            const meta = getReleaseStatusMeta(stage);
+            const isCompleted = pipelineIndex > idx;
+            const isCurrent = pipelineIndex === idx;
+            return (
+              <div key={stage} className="flex items-center gap-3 flex-1 min-w-[130px]">
+                <div
+                  className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black border transition-all ${
+                    isCurrent
+                      ? `${meta.badgeClass} ring-2 ring-white/20`
+                      : isCompleted
+                      ? "bg-green-500/20 text-green-400 border-green-500/30"
+                      : "bg-white/5 text-white/30 border-white/10"
+                  }`}
+                >
+                  {isCompleted ? <CheckCircle2 className="w-4 h-4" /> : idx + 1}
+                </div>
+                <div className="min-w-0">
+                  <p
+                    className={`text-xs font-black uppercase tracking-wider truncate ${
+                      isCurrent ? meta.textClass : isCompleted ? "text-white" : "text-white/30"
+                    }`}
+                  >
+                    {meta.label}
+                  </p>
+                </div>
+                {idx < RELEASE_REVIEW_PIPELINE.length - 1 && (
+                  <div
+                    className={`hidden md:block flex-1 h-px ${
+                      isCompleted ? "bg-green-500/40" : "bg-white/10"
+                    }`}
+                  />
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -96,17 +207,9 @@ export default async function AdminReleaseDetailPage({
                     {release.type}
                   </span>
                   <span
-                    className={`text-[10px] font-black px-3 py-1 rounded-full border ${
-                      release.status === "DRAFT" || release.status === "SUBMITTED"
-                        ? "bg-blue-400/10 text-blue-400 border-blue-400/20"
-                        : release.status === "APPROVED" || release.status === "LIVE"
-                        ? "bg-green-400/10 text-green-400 border-green-400/20"
-                        : release.status === "REJECTED" || release.status === "TAKEN_DOWN"
-                        ? "bg-red-500/10 text-red-500 border-red-500/20"
-                        : "bg-yellow-500/10 text-yellow-500 border-yellow-500/20"
-                    }`}
+                    className={`text-[10px] font-black px-3 py-1 rounded-full border uppercase tracking-wider ${currentMeta.badgeClass}`}
                   >
-                    {release.status.replace("_", " ")}
+                    {currentMeta.label}
                   </span>
                 </div>
                 <h2 className="text-3xl font-black text-white">{release.title}</h2>
@@ -285,66 +388,186 @@ export default async function AdminReleaseDetailPage({
               )}
             </div>
           </div>
+
+          <AdminLiveReleaseTools
+            releaseId={release.id}
+            releaseStatus={release.status}
+            spotifyUrl={release.spotifyUrl}
+            appleMusicUrl={release.appleMusicUrl}
+            ytMusicUrl={release.ytMusicUrl}
+            jioSaavnUrl={release.jioSaavnUrl}
+            isrc={release.isrc}
+            upc={release.upc}
+            smartlinkSlug={release.smartlinkSlug}
+            tracks={release.tracks.map((t) => ({
+              id: t.id,
+              trackNumber: t.trackNumber,
+              title: t.title,
+            }))}
+            initialRevenues={release.revenues.map((r) => ({
+              id: r.id,
+              platform: r.platform,
+              period: r.period,
+              streams: r.streams,
+              revenueAmount: r.revenueAmount,
+              currency: r.currency,
+              track: r.track,
+            }))}
+          />
         </div>
 
         {/* Sidebar Status / Action Panel */}
         <div className="space-y-6">
           <div className="glass p-8 rounded-[2.5rem] border border-white/5 space-y-6">
-            <h3 className="text-xl font-bold text-white italic">Management</h3>
-            <p className="text-sm text-white/40 font-sans">
-              Review this submission carefully. Ensure metadata, credits, and .wav audio files meet quality guidelines before approving.
-            </p>
+            <div>
+              <h3 className="text-xl font-bold text-white italic">Review Workflow</h3>
+              <p className="text-sm text-white/40 font-sans mt-1">
+                Move this Artist or Label release through Under Process, Verified, and Approved stages.
+              </p>
+            </div>
 
             <div className="space-y-4 pt-4 border-t border-white/5">
-              <p className="text-[10px] font-black uppercase text-white/30 text-center">
-                Current Status: {release.status}
-              </p>
-              {release.status === "SUBMITTED" || release.status === "UNDER_REVIEW" ? (
-                <div className="flex flex-col gap-3">
-                  <form
-                    method="POST"
-                    action={`/api/admin/releases/${release.id}/status`}
-                    className="w-full space-y-4"
-                  >
-                    <input type="hidden" name="status" value="APPROVED" />
-                    <button type="submit" className="w-full btn-gradient py-3 rounded-xl font-bold text-sm">
-                      Approve Release
-                    </button>
-                  </form>
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-black uppercase tracking-widest text-white/30">
+                  Current Status
+                </span>
+                <span
+                  className={`text-[10px] font-black px-3 py-1 rounded-full border uppercase tracking-wider ${currentMeta.badgeClass}`}
+                >
+                  {currentMeta.label}
+                </span>
+              </div>
 
-                  <div className="pt-2 border-t border-white/5">
-                    <form
-                      method="POST"
-                      action={`/api/admin/releases/${release.id}/status`}
-                      className="w-full space-y-4"
-                    >
-                      <input type="hidden" name="status" value="REJECTED" />
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-white/30 px-1">
-                          Rejection Reason / Feedback
-                        </label>
-                        <textarea
-                          name="adminFeedback"
-                          placeholder="e.g. Artwork size too small, or .wav audio file corrupted..."
-                          className="w-full bg-black/40 border border-white/10 rounded-xl p-4 text-xs text-white placeholder:text-white/10 focus:border-secondary/50 outline-none h-24 resize-none"
-                          required
-                        ></textarea>
-                      </div>
-                      <button
-                        type="submit"
-                        className="w-full bg-red-500/10 text-red-500 border border-red-500/20 py-3 rounded-xl font-bold text-sm hover:bg-red-500/20 transition-colors"
-                      >
-                        Reject / Request Changes
-                      </button>
-                    </form>
-                  </div>
-                </div>
-              ) : (
-                <div className="p-4 rounded-xl bg-white/5 text-center">
-                  <CheckCircle2 className="w-6 h-6 text-white/20 mx-auto mb-2" />
-                  <p className="text-xs text-white/50">This release has already been processed.</p>
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-black uppercase tracking-widest text-white/30">
+                  Creator Editing
+                </span>
+                <span
+                  className={`text-[10px] font-black px-3 py-1 rounded-full border uppercase tracking-wider ${
+                    release.allowEdit
+                      ? "bg-orange-500/10 text-orange-400 border-orange-500/20"
+                      : "bg-white/5 text-white/50 border-white/10"
+                  }`}
+                >
+                  {release.allowEdit ? "Unlocked (Update Requested)" : "Locked"}
+                </span>
+              </div>
+
+              {release.adminFeedback && (
+                <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-white/70 space-y-1">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-white/40 flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" /> Saved Feedback
+                  </p>
+                  <p>{release.adminFeedback}</p>
                 </div>
               )}
+
+              <div className="space-y-2.5">
+                {stageActions.map((action) => {
+                  const isCurrentStage = release.status === action.status;
+                  return (
+                    <form
+                      key={action.status}
+                      method="POST"
+                      action={`/api/admin/releases/${release.id}/status`}
+                      className="w-full"
+                    >
+                      <input type="hidden" name="status" value={action.status} />
+                      <button
+                        type="submit"
+                        disabled={isCurrentStage}
+                        className={`w-full py-3 px-4 rounded-xl font-bold text-sm transition-all flex items-center justify-between ${
+                          isCurrentStage
+                            ? "bg-white/5 border border-white/10 text-white/40 cursor-not-allowed"
+                            : action.buttonClass
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          {action.status === "UNDER_PROCESS" && <Clock className="w-4 h-4" />}
+                          {action.status === "VERIFIED" && <ShieldCheck className="w-4 h-4" />}
+                          {action.status === "APPROVED" && <BadgeCheck className="w-4 h-4" />}
+                          {action.status === "LIVE" && <CheckCircle2 className="w-4 h-4" />}
+                          {action.label}
+                        </span>
+                        <span className="text-[10px] font-black uppercase tracking-wider opacity-75">
+                          {isCurrentStage ? "Current" : "Set"}
+                        </span>
+                      </button>
+                      <p className="text-[10px] text-white/30 px-1 mt-1">{action.hint}</p>
+                    </form>
+                  );
+                })}
+              </div>
+
+              {release.status === "LIVE" && (
+                <form
+                  method="POST"
+                  action={`/api/admin/releases/${release.id}/status`}
+                  className="pt-2 border-t border-white/5"
+                >
+                  <input type="hidden" name="status" value="TAKEN_DOWN" />
+                  <button
+                    type="submit"
+                    className="w-full bg-white/5 text-white/70 border border-white/10 py-2.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/20 transition-colors"
+                  >
+                    Take Down Release
+                  </button>
+                </form>
+              )}
+
+              <div className="pt-3 border-t border-white/5">
+                <form
+                  method="POST"
+                  action={`/api/admin/releases/${release.id}/status`}
+                  className="w-full space-y-3"
+                >
+                  <input type="hidden" name="status" value="CHANGES_REQUESTED" />
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-orange-400 px-1">
+                      Ask Artist / Label to Update Details
+                    </label>
+                    <textarea
+                      name="adminFeedback"
+                      placeholder="Specify which details, credits, artwork, or .wav audio file need updating..."
+                      className="w-full bg-black/40 border border-orange-500/20 rounded-xl p-3 text-xs text-white placeholder:text-white/15 focus:border-orange-400 outline-none h-20 resize-none"
+                      required
+                    ></textarea>
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full bg-orange-500/15 text-orange-300 border border-orange-500/30 py-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-orange-500 hover:text-black transition-colors"
+                  >
+                    Ask to Update &amp; Unlock Edit
+                  </button>
+                </form>
+              </div>
+
+              <div className="pt-3 border-t border-white/5">
+                <form
+                  method="POST"
+                  action={`/api/admin/releases/${release.id}/status`}
+                  className="w-full space-y-3"
+                >
+                  <input type="hidden" name="status" value="REJECTED" />
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-white/30 px-1">
+                      Rejection Reason / Feedback
+                    </label>
+                    <textarea
+                      name="adminFeedback"
+                      placeholder="e.g. Artwork size too small, or .wav audio file corrupted..."
+                      className="w-full bg-black/40 border border-white/10 rounded-xl p-4 text-xs text-white placeholder:text-white/10 focus:border-secondary/50 outline-none h-24 resize-none"
+                      required
+                    ></textarea>
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full bg-red-500/10 text-red-500 border border-red-500/20 py-3 rounded-xl font-bold text-sm hover:bg-red-500/20 transition-colors"
+                  >
+                    Reject / Request Changes
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
 

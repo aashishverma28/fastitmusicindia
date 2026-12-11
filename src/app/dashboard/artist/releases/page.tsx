@@ -16,11 +16,17 @@ import {
   Check,
   Trash2,
   FileAudio,
+  Lock,
+  Link2,
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import EmptyState from "@/components/shared/EmptyState";
+import CreateSmartlinkModal, {
+  SmartlinkReleaseTarget,
+} from "@/components/shared/CreateSmartlinkModal";
 import { uploadFile } from "@/lib/supabase";
+import { getReleaseStatusMeta } from "@/lib/release-status";
 import {
   createEmptyTrack,
   extractAudioDuration,
@@ -50,6 +56,8 @@ interface EditableReleaseState {
 export default function ArtistReleasesPage() {
   const [releases, setReleases] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
   const searchParams = useSearchParams();
   const showSuccess = searchParams.get("success");
 
@@ -58,8 +66,10 @@ export default function ArtistReleasesPage() {
   const [isUpdating, setIsUpdating] = useState(false);
   const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
   const [editError, setEditError] = useState("");
+  const [smartlinkTarget, setSmartlinkTarget] = useState<SmartlinkReleaseTarget | null>(null);
 
   const handleEditClick = (rel: any) => {
+    if (!rel.allowEdit) return;
     const initialTracks: ReleaseTrackForm[] =
       Array.isArray(rel.tracks) && rel.tracks.length > 0
         ? rel.tracks.map((t: any, idx: number) => ({
@@ -281,22 +291,36 @@ export default function ArtistReleasesPage() {
     }
   };
 
-  const getStatusStyle = (status: string) => {
-    switch (status) {
-      case "LIVE":
-        return "bg-green-500/10 text-green-400 border-green-500/20";
-      case "SUBMITTED":
-        return "bg-blue-400/10 text-blue-400 border-blue-400/20";
-      case "UNDER_REVIEW":
-        return "bg-yellow-500/10 text-yellow-500 border-yellow-500/20";
-      case "REJECTED":
-        return "bg-red-500/10 text-red-500 border-red-500/20";
-      default:
-        return "bg-white/5 text-white/40 border-white/10";
-    }
-  };
-
   const isMultiTrackEdit = editingRelease?.type === "Album" || editingRelease?.type === "EP";
+
+  const ARTIST_FILTERS = [
+    { key: "ALL", label: "All" },
+    { key: "SUBMITTED", label: "Submitted" },
+    { key: "UNDER_PROCESS", label: "Under Process" },
+    { key: "VERIFIED", label: "Verified" },
+    { key: "APPROVED", label: "Approved" },
+    { key: "LIVE", label: "Live" },
+    { key: "CHANGES_REQUESTED", label: "Update Requested" },
+    { key: "REJECTED", label: "Rejected" },
+  ];
+
+  const filteredReleases = releases.filter((rel) => {
+    if (statusFilter !== "ALL") {
+      if (statusFilter === "UNDER_PROCESS") {
+        if (rel.status !== "UNDER_PROCESS" && rel.status !== "UNDER_REVIEW") return false;
+      } else if (rel.status !== statusFilter) {
+        return false;
+      }
+    }
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (rel.title || "").toLowerCase().includes(q) ||
+      (rel.albumTitle || "").toLowerCase().includes(q) ||
+      (rel.isrc || "").toLowerCase().includes(q) ||
+      (rel.upc || "").toLowerCase().includes(q)
+    );
+  });
 
   return (
     <div className="space-y-10">
@@ -344,32 +368,33 @@ export default function ArtistReleasesPage() {
       ) : (
         <>
           {/* Filters & Search */}
-          <div className="flex flex-col md:flex-row gap-4 items-center justify-between glass p-2 rounded-[2rem] border border-white/5">
-            <div className="flex items-center gap-2 px-6 py-2 flex-grow">
+          <div className="flex flex-col lg:flex-row gap-4 items-center justify-between glass p-2 rounded-[2rem] border border-white/5">
+            <div className="flex items-center gap-2 px-6 py-2 w-full lg:w-auto lg:flex-grow">
               <Search className="w-4 h-4 text-white/20" />
               <input
                 type="text"
-                placeholder="Search by title, ISRC or UPC..."
+                placeholder="Search by title, album, ISRC or UPC..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className="bg-transparent border-none outline-none text-sm text-white w-full placeholder:text-white/10 font-sans"
               />
             </div>
-            <div className="h-4 w-px bg-white/5 hidden md:block"></div>
-            <div className="flex items-center gap-2 p-2">
-              {["All", "Live", "Review", "Rejected"].map((f) => (
+            <div className="h-4 w-px bg-white/5 hidden lg:block"></div>
+            <div className="flex items-center gap-1.5 p-2 flex-wrap">
+              {ARTIST_FILTERS.map((f) => (
                 <button
-                  key={f}
-                  className={`px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
-                    f === "All"
+                  key={f.key}
+                  type="button"
+                  onClick={() => setStatusFilter(f.key)}
+                  className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                    statusFilter === f.key
                       ? "bg-white/10 text-white"
                       : "text-white/40 hover:text-white hover:bg-white/5"
                   }`}
                 >
-                  {f}
+                  {f.label}
                 </button>
               ))}
-              <button className="p-2.5 rounded-xl bg-white/5 text-white/40 border border-white/5 hover:text-white transition-all">
-                <Filter className="w-4 h-4" />
-              </button>
             </div>
           </div>
 
@@ -402,45 +427,55 @@ export default function ArtistReleasesPage() {
                           <td colSpan={5} className="px-8 py-8 h-20 bg-white/[0.02]"></td>
                         </tr>
                       ))
-                    : releases.map((rel) => (
-                        <tr key={rel.id} className="group hover:bg-white/[0.02] transition-colors">
-                          <td className="px-8 py-6">
-                            <div className="flex items-center gap-4">
-                              <div className="w-14 h-14 rounded-xl bg-white/5 overflow-hidden border border-white/5 relative flex-shrink-0">
-                                {rel.coverArtUrl ? (
-                                  <img
-                                    src={rel.coverArtUrl}
-                                    alt={rel.title}
-                                    className="w-full h-full object-cover"
-                                  />
-                                ) : (
-                                  <Music className="w-6 h-6 text-white/10 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-                                )}
-                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                  <Play className="w-5 h-5 text-white fill-white" />
+                    : filteredReleases.map((rel) => {
+                        const statusMeta = getReleaseStatusMeta(rel.status);
+                        return (
+                          <tr key={rel.id} className="group hover:bg-white/[0.02] transition-colors">
+                            <td className="px-8 py-6">
+                              <div className="flex items-center gap-4">
+                                <div className="w-14 h-14 rounded-xl bg-white/5 overflow-hidden border border-white/5 relative flex-shrink-0">
+                                  {rel.coverArtUrl ? (
+                                    <img
+                                      src={rel.coverArtUrl}
+                                      alt={rel.title}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  ) : (
+                                    <Music className="w-6 h-6 text-white/10 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+                                  )}
+                                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                    <Play className="w-5 h-5 text-white fill-white" />
+                                  </div>
+                                </div>
+                                <div>
+                                  <h4 className="font-bold text-white group-hover:text-primary transition-colors">
+                                    {rel.title}
+                                  </h4>
+                                  <p className="text-[10px] font-black uppercase tracking-widest text-white/30">
+                                    {rel.type}
+                                    {rel.type === "Album" && rel.albumTitle ? ` • ${rel.albumTitle}` : ""} •{" "}
+                                    {rel.genre}
+                                    {rel.totalEarnings > 0 ? ` • ₹${rel.totalEarnings.toLocaleString()} Earned` : ""}
+                                  </p>
+                                  {rel.adminFeedback && (
+                                    <p
+                                      className={`text-[11px] mt-1 max-w-md truncate ${
+                                        rel.allowEdit ? "text-orange-300 font-semibold" : "text-white/50"
+                                      }`}
+                                    >
+                                      Admin note: {rel.adminFeedback}
+                                    </p>
+                                  )}
                                 </div>
                               </div>
-                              <div>
-                                <h4 className="font-bold text-white group-hover:text-primary transition-colors">
-                                  {rel.title}
-                                </h4>
-                                <p className="text-[10px] font-black uppercase tracking-widest text-white/30">
-                                  {rel.type}
-                                  {rel.type === "Album" && rel.albumTitle ? ` • ${rel.albumTitle}` : ""} •{" "}
-                                  {rel.genre}
-                                </p>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-8 py-6">
-                            <span
-                              className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-tighter border ${getStatusStyle(
-                                rel.status
-                              )}`}
-                            >
-                              {rel.status}
-                            </span>
-                          </td>
+                            </td>
+                            <td className="px-8 py-6">
+                              <span
+                                className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-tighter border whitespace-nowrap ${statusMeta.badgeClass}`}
+                              >
+                                {statusMeta.label}
+                              </span>
+                            </td>
                           <td className="px-8 py-6">
                             <div className="flex items-center gap-2 text-white/60">
                               <span className="font-mono font-bold">
@@ -455,15 +490,45 @@ export default function ArtistReleasesPage() {
                             {new Date(rel.releaseDate).toLocaleDateString()}
                           </td>
                           <td className="px-8 py-6">
-                            <div className="flex items-center gap-3">
-                              <button
-                                onClick={() => handleEditClick(rel)}
-                                className="px-4 py-2 rounded-xl bg-white/5 text-xs font-bold text-white/60 border border-white/5 hover:text-white hover:bg-white/10 hover:border-primary/40 transition-all"
-                              >
-                                Edit
-                              </button>
+                            <div className="flex items-center gap-2.5 flex-wrap">
+                              {rel.allowEdit ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleEditClick(rel)}
+                                  className="px-4 py-2 rounded-xl bg-orange-500/15 text-xs font-bold text-orange-300 border border-orange-500/30 hover:bg-orange-500 hover:text-black transition-all"
+                                >
+                                  Update Details
+                                </button>
+                              ) : (
+                                <span
+                                  title="Editing locked until Admin requests an update"
+                                  className="px-3 py-2 rounded-xl bg-white/5 text-[11px] font-bold text-white/35 border border-white/5 inline-flex items-center gap-1.5"
+                                >
+                                  <Lock className="w-3.5 h-3.5" /> Locked
+                                </span>
+                              )}
+
+                              {rel.status === "LIVE" && rel.spotifyUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setSmartlinkTarget({
+                                      id: rel.id,
+                                      title: rel.title,
+                                      albumTitle: rel.albumTitle,
+                                      spotifyUrl: rel.spotifyUrl,
+                                      smartlinkSlug: rel.smartlinkSlug,
+                                    })
+                                  }
+                                  className="px-3.5 py-2 rounded-xl bg-green-500/15 text-green-300 border border-green-500/30 text-xs font-bold hover:bg-green-500 hover:text-black transition-all inline-flex items-center gap-1.5"
+                                >
+                                  <Link2 className="w-3.5 h-3.5" />
+                                  {rel.smartlinkSlug ? "View Smartlink" : "Create Smartlink"}
+                                </button>
+                              )}
+
                               <Link
-                                href={`/releases/${rel.slug || rel.id}`}
+                                href={rel.smartlinkSlug ? `/smartlink/${rel.smartlinkSlug}` : `/releases/${rel.slug || rel.id}`}
                                 target="_blank"
                                 className="p-2.5 rounded-xl bg-white/5 text-white/40 border border-white/5 hover:text-white hover:bg-white/10 transition-all"
                               >
@@ -472,7 +537,8 @@ export default function ArtistReleasesPage() {
                             </div>
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                 </tbody>
               </table>
             </div>
@@ -936,6 +1002,19 @@ export default function ArtistReleasesPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {smartlinkTarget && (
+        <CreateSmartlinkModal
+          release={smartlinkTarget}
+          onClose={() => setSmartlinkTarget(null)}
+          onCreated={(releaseId, smartlinkSlug) => {
+            setReleases((prev) =>
+              prev.map((r) => (r.id === releaseId ? { ...r, smartlinkSlug } : r))
+            );
+            setSmartlinkTarget((prev) => (prev ? { ...prev, smartlinkSlug } : null));
+          }}
+        />
       )}
     </div>
   );

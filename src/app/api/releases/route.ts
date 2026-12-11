@@ -202,6 +202,7 @@ export async function POST(req: Request) {
         ytMusicUrl: isArtistSubmission ? null : normalizeOptionalText(ytMusicUrl),
         jioSaavnUrl: isArtistSubmission ? null : normalizeOptionalText(jioSaavnUrl),
         status: "SUBMITTED",
+        allowEdit: false,
         labelId,
         tracks: {
           create: tracksToCreate,
@@ -241,11 +242,28 @@ export async function GET() {
         tracks: {
           orderBy: { trackNumber: "asc" },
         },
+        revenues: {
+          select: {
+            id: true,
+            platform: true,
+            period: true,
+            streams: true,
+            revenueAmount: true,
+            currency: true,
+          },
+          orderBy: { createdAt: "desc" },
+        },
       },
       orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json({ releases });
+    const formattedReleases = releases.map((rel) => ({
+      ...rel,
+      totalStreams: rel.revenues.reduce((sum, r) => sum + r.streams, 0),
+      totalEarnings: rel.revenues.reduce((sum, r) => sum + r.revenueAmount, 0),
+    }));
+
+    return NextResponse.json({ releases: formattedReleases });
   } catch {
     return NextResponse.json({ error: "Failed to fetch releases" }, { status: 500 });
   }
@@ -296,6 +314,16 @@ export async function PUT(req: Request) {
 
     if (!existing) {
       return NextResponse.json({ error: "Release not found or access denied" }, { status: 404 });
+    }
+
+    if (!existing.allowEdit) {
+      return NextResponse.json(
+        {
+          error:
+            "Editing is locked after submission. Updates are only allowed when Admin asks you to update details.",
+        },
+        { status: 403 }
+      );
     }
 
     const cleanTitle = typeof title === "string" ? title.trim() : existing.title;
@@ -366,11 +394,12 @@ export async function PUT(req: Request) {
           isExplicit: typeof isExplicit === "boolean" ? isExplicit : existing.isExplicit,
           coverArtUrl: finalCoverArtUrl,
           youtubeUrl: isArtistEdit ? null : youtubeUrl !== undefined ? normalizeOptionalText(youtubeUrl) : existing.youtubeUrl,
-          spotifyUrl: isArtistEdit ? null : spotifyUrl !== undefined ? normalizeOptionalText(spotifyUrl) : existing.spotifyUrl,
-          appleMusicUrl: isArtistEdit ? null : appleMusicUrl !== undefined ? normalizeOptionalText(appleMusicUrl) : existing.appleMusicUrl,
-          ytMusicUrl: isArtistEdit ? null : ytMusicUrl !== undefined ? normalizeOptionalText(ytMusicUrl) : existing.ytMusicUrl,
-          jioSaavnUrl: isArtistEdit ? null : jioSaavnUrl !== undefined ? normalizeOptionalText(jioSaavnUrl) : existing.jioSaavnUrl,
-          status: existing.status === "REJECTED" ? "SUBMITTED" : existing.status,
+          spotifyUrl: existing.spotifyUrl,
+          appleMusicUrl: existing.appleMusicUrl,
+          ytMusicUrl: existing.ytMusicUrl,
+          jioSaavnUrl: existing.jioSaavnUrl,
+          status: "SUBMITTED",
+          allowEdit: false,
         },
       });
 

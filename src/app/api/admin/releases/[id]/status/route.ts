@@ -2,68 +2,143 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-type ReleaseStatus = "DRAFT" | "SUBMITTED" | "UNDER_REVIEW" | "APPROVED" | "LIVE" | "REJECTED" | "TAKEN_DOWN";
+import {
+  buildReleaseStatusNotification,
+  ReleaseStatusValue,
+  VALID_RELEASE_STATUSES,
+} from "@/lib/release-status";
 
-// In Prisma 7, enums are strings. We use a constant array for build-time safety
-// and validation since the generated $Enums object is failing to export on Render.
-const VALID_STATUSES: ReleaseStatus[] = [
-  "DRAFT",
-  "SUBMITTED",
-  "UNDER_REVIEW",
-  "APPROVED",
-  "LIVE",
-  "REJECTED",
-  "TAKEN_DOWN"
-];
+function isValidStatus(status: string | null | undefined): status is ReleaseStatusValue {
+  return Boolean(status && (VALID_RELEASE_STATUSES as readonly string[]).includes(status));
+}
 
-export async function POST(
+async function parseStatusPayload(
+  request: Request
+): Promise<{ status: string; adminFeedback?: string; isJsonRequest: boolean }> {
+  const contentType = request.headers.get("content-type") || "";
+  if (contentType.includes("application/json")) {
+    const body = await request.json();
+    return {
+      status: typeof body.status === "string" ? body.status.trim() : "",
+      adminFeedback: typeof body.adminFeedback === "string" ? body.adminFeedback.trim() : undefined,
+      isJsonRequest: true,
+    };
+  }
+
+  const formData = await request.formData();
+  const statusField = formData.get("status");
+  const feedbackField = formData.get("adminFeedback");
+  return {
+    status: typeof statusField === "string" ? statusField.trim() : "",
+    adminFeedback:
+      feedbackField !== null && typeof feedbackField === "string"
+        ? feedbackField.trim()
+        : undefined,
+    isJsonRequest: false,
+  };
+}
+
+async function handleStatusUpdate(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
 
-    if (!session || !session.user || ((session.user as any).role !== "ADMIN" && (session.user as any).role !== "EMPLOYEE")) {
+    if (
+      !session ||
+      !session.user ||
+      ((session.user as any).role !== "ADMIN" && (session.user as any).role !== "EMPLOYEE")
+    ) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { id } = await params;
-    
-    // Parse form data because the buttons are simple HTML forms
-    const formData = await request.formData();
-    const status = formData.get("status") as string;
-    const adminFeedback = formData.get("adminFeedback") as string;
+    const { status, adminFeedback, isJsonRequest } = await parseStatusPayload(request);
 
-    if (!status || !VALID_STATUSES.includes(status as ReleaseStatus)) {
+    if (!isValidStatus(status)) {
       return NextResponse.json({ error: "Invalid status" }, { status: 400 });
     }
 
-    // Update the release status and feedback in the database
+    if ((status === "REJECTED" || status === "CHANGES_REQUESTED") && !adminFeedback) {
+      return NextResponse.json(
+        { error: "Feedback instructions are required when rejecting or requesting an update." },
+        { status: 400 }
+      );
+    }
+
+    const existing = await prisma.release.findUnique({
+      where: { id },
+      select: { id: true, status: true, adminFeedback: true },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: "Release not found" }, { status: 404 });
+    }
+
+    const wasRequested = existing.status === "REJECTED" || existing.status === "CHANGES_REQUESTED";
+    const isRequestStatus = status === "REJECTED" || status === "CHANGES_REQUESTED";
+    const nextFeedback =
+      adminFeedback !== undefined
+        ? adminFeedback || null
+        : wasRequested && !isRequestStatus
+        ? null
+        : existing.adminFeedback;
+
     const updatedRelease = await prisma.release.update({
       where: { id },
-      data: { 
-        status: status as ReleaseStatus,
-        adminFeedback: adminFeedback || null
+      data: {
+        status,
+        allowEdit: status === "CHANGES_REQUESTED",
+        adminFeedback: nextFeedback,
       },
       include: {
         artist: {
           include: {
-            user: true
-          }
+            user: true,
+          },
         },
         label: {
           include: {
-            user: true
-          }
-        }
-      }
+            user: true,
+          },
+        },
+      },
     });
+
+    // Notify Artist & Label in-app on status progression
+    const recipientUserIds = Array.from(
+      new Set(
+        [updatedRelease.artist?.userId, updatedRelease.label?.userId].filter(
+          (uid): uid is string => Boolean(uid)
+        )
+      )
+    );
+
+    if (recipientUserIds.length > 0) {
+      const notifContent = buildReleaseStatusNotification(
+        updatedRelease.title,
+        status,
+        nextFeedback
+      );
+      try {
+        await prisma.notification.createMany({
+          data: recipientUserIds.map((userId) => ({
+            userId,
+            type: "RELEASE_STATUS",
+            title: notifContent.title,
+            message: notifContent.message,
+          })),
+        });
+      } catch (notifError) {
+        console.warn("[ADMIN] Failed to create release status notification:", notifError);
+      }
+    }
 
     // Send email if rejected
     if (status === "REJECTED") {
-      console.log("[ADMIN] Release rejected, preparing email...");
       const { sendReleaseRejectionEmail } = await import("@/lib/mail");
-      
+
       let recipientEmail = "";
       let recipientName = "";
 
@@ -75,26 +150,40 @@ export async function POST(
         recipientName = updatedRelease.artist.stageName;
       }
 
-      console.log("[ADMIN] Recipient:", recipientEmail, "Name:", recipientName);
-
       if (recipientEmail) {
-        const mailResult = await sendReleaseRejectionEmail(
+        await sendReleaseRejectionEmail(
           recipientEmail,
           updatedRelease.title,
           recipientName,
-          adminFeedback
+          nextFeedback || undefined
         );
-        console.log("[ADMIN] Mail result:", mailResult);
-      } else {
-        console.warn("[ADMIN] No recipient email found for release", id);
       }
     }
 
-    // Redirect back to the details page as a GET request (303 See Other)
-    return NextResponse.redirect(new URL(`/dashboard/admin/releases/${id}?updated=true`, request.url), 303);
+    if (isJsonRequest || request.headers.get("accept")?.includes("application/json")) {
+      return NextResponse.json({ success: true, release: updatedRelease });
+    }
 
+    return NextResponse.redirect(
+      new URL(`/dashboard/admin/releases/${id}?updated=true&status=${status}`, request.url),
+      303
+    );
   } catch (error) {
     console.error("Failed to update release status:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
+}
+
+export async function POST(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  return handleStatusUpdate(request, context);
+}
+
+export async function PATCH(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  return handleStatusUpdate(request, context);
 }
