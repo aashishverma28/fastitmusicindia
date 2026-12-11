@@ -110,3 +110,156 @@ export function formatDuration(seconds: number): string {
 export function formatFileSizeMb(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
+
+export const EXTERNAL_SMARTLINK_BASE_URL = "https://smartlink.fastitmusic.in";
+export const EXTERNAL_SMARTLINK_CREATE_URL = "https://smartlink.fastitmusic.in/dashboard/new";
+
+const ALLOWED_SMARTLINK_HOSTS = new Set([
+  "smartlink.fastitmusic.in",
+  "fastit.link",
+]);
+
+/**
+ * Validates that an external Smartlink URL uses HTTPS on Fastit's smartlink domain.
+ */
+export function isValidExternalSmartlinkUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl.trim());
+    return parsed.protocol === "https:" && ALLOWED_SMARTLINK_HOSTS.has(parsed.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Checks whether a persisted audio URL points to a .wav master file.
+ */
+export function isWavAudioUrl(url: string | undefined | null): boolean {
+  if (!url || typeof url !== "string") return false;
+  return url.split("?")[0].split("#")[0].trim().toLowerCase().endsWith(".wav");
+}
+
+/**
+ * Validates all tracks for required title (when multi-track), artist names, credits, and .wav audio.
+ */
+export function validateTrackFormList(
+  tracks: ReleaseTrackForm[],
+  isMultiTrack: boolean,
+  fallbackTitle: string
+): string | null {
+  if (tracks.length === 0) {
+    return "At least one track is required.";
+  }
+
+  for (let i = 0; i < tracks.length; i++) {
+    const track = tracks[i];
+    const label = isMultiTrack ? `Track ${i + 1}` : "Track";
+    const resolvedTitle = isMultiTrack ? track.title.trim() : fallbackTitle.trim();
+
+    if (!resolvedTitle) {
+      return `${label}: Track Title is required.`;
+    }
+    if (!track.featuredArtists.trim()) {
+      return `${label}: Artist Name(s) are required.`;
+    }
+    if (!track.lyricist.trim()) {
+      return `${label}: Writer / Lyricist credit is required.`;
+    }
+    if (!track.producer.trim()) {
+      return `${label}: Music Producer credit is required.`;
+    }
+    if (!isWavAudioUrl(track.audioFileUrl)) {
+      return `${label}: Please upload the master audio in .wav format (max 50MB).`;
+    }
+  }
+
+  return null;
+}
+
+export interface EditableReleaseFormState {
+  id: string;
+  title: string;
+  type: string;
+  albumTitle: string;
+  genre: string;
+  subGenre: string;
+  language: string;
+  releaseDate: string;
+  copyrightHolder: string;
+  pLine: string;
+  copyrightYear: number;
+  isExplicit: boolean;
+  artworkUrl: string;
+  tracks: ReleaseTrackForm[];
+}
+
+export interface EditableTrackInput {
+  id?: string;
+  trackNumber?: number;
+  title?: string;
+  featuredArtists?: string | null;
+  lyricist?: string | null;
+  composer?: string | null;
+  producer?: string | null;
+  mixer?: string | null;
+  master?: string | null;
+  audioFileUrl?: string | null;
+  duration?: number | null;
+}
+
+export interface EditableReleaseInput {
+  id: string;
+  title?: string;
+  type?: string;
+  albumTitle?: string | null;
+  genre?: string;
+  subGenre?: string | null;
+  language?: string;
+  releaseDate?: string | Date;
+  copyrightHolder?: string;
+  pLine?: string | null;
+  copyrightYear?: number;
+  isExplicit?: boolean;
+  coverArtUrl?: string | null;
+  tracks?: EditableTrackInput[];
+}
+
+/**
+ * Maps an API release record into editable modal state with normalized track entries.
+ */
+export function createEditableReleaseState(rel: EditableReleaseInput): EditableReleaseFormState {
+  const initialTracks: ReleaseTrackForm[] =
+    Array.isArray(rel.tracks) && rel.tracks.length > 0
+      ? rel.tracks.map((t, idx) => ({
+          id: t.id,
+          trackNumber: t.trackNumber || idx + 1,
+          title: t.title || rel.title || "",
+          featuredArtists: t.featuredArtists || "",
+          lyricist: t.lyricist || "",
+          composer: t.composer || "",
+          producer: t.producer || "",
+          mixer: t.mixer || "",
+          master: t.master || "",
+          audioFileUrl: t.audioFileUrl || "",
+          duration: typeof t.duration === "number" ? t.duration : 0,
+          fileName: "",
+        }))
+      : [createEmptyTrack(1, rel.title || "")];
+
+  return {
+    id: rel.id,
+    title: rel.title || "",
+    type: rel.type || "Single",
+    albumTitle: rel.albumTitle || "",
+    genre: rel.genre || "",
+    subGenre: rel.subGenre || "",
+    language: rel.language || "",
+    releaseDate: rel.releaseDate ? new Date(rel.releaseDate).toISOString().split("T")[0] : "",
+    copyrightHolder: rel.copyrightHolder || "",
+    pLine: rel.pLine || "",
+    copyrightYear: rel.copyrightYear || new Date().getFullYear(),
+    isExplicit: Boolean(rel.isExplicit),
+    artworkUrl: rel.coverArtUrl || "",
+    tracks: initialTracks,
+  };
+}

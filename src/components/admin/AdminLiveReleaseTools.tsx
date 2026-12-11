@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { EXTERNAL_SMARTLINK_CREATE_URL } from "@/lib/release-form";
 import {
   DollarSign,
   Plus,
@@ -43,7 +44,7 @@ interface AdminLiveReleaseToolsProps {
   jioSaavnUrl: string | null;
   isrc: string | null;
   upc: string | null;
-  smartlinkSlug: string | null;
+  smartlinkUrl: string | null;
   tracks: TrackOption[];
   initialRevenues: RevenueRecordItem[];
 }
@@ -57,7 +58,7 @@ export default function AdminLiveReleaseTools({
   jioSaavnUrl: initialJioSaavn,
   isrc: initialIsrc,
   upc: initialUpc,
-  smartlinkSlug,
+  smartlinkUrl: initialSmartlinkUrl,
   tracks,
   initialRevenues,
 }: AdminLiveReleaseToolsProps) {
@@ -69,6 +70,7 @@ export default function AdminLiveReleaseTools({
   const [appleMusicUrl, setAppleMusicUrl] = useState(initialApple || "");
   const [ytMusicUrl, setYtMusicUrl] = useState(initialYtMusic || "");
   const [jioSaavnUrl, setJioSaavnUrl] = useState(initialJioSaavn || "");
+  const [smartlinkUrl, setSmartlinkUrl] = useState(initialSmartlinkUrl || "");
   const [isrc, setIsrc] = useState(initialIsrc || "");
   const [upc, setUpc] = useState(initialUpc || "");
   const [savingLinks, setSavingLinks] = useState(false);
@@ -115,6 +117,7 @@ export default function AdminLiveReleaseTools({
           appleMusicUrl,
           ytMusicUrl,
           jioSaavnUrl,
+          smartlinkUrl,
           isrc,
           upc,
         }),
@@ -197,17 +200,26 @@ export default function AdminLiveReleaseTools({
               <Globe className="w-5 h-5 text-green-400" /> Live Spotify &amp; Store Links
             </h3>
             <p className="text-xs text-white/40 mt-1">
-              Adding the Spotify Song URL unlocks the Create Smartlink option in the Artist &amp; Label portals.
+              Adding the Spotify Song URL unlocks Create Smartlink (via smartlink.fastitmusic.in) in the Artist &amp; Label portals.
             </p>
           </div>
-          {smartlinkSlug && (
+          {smartlinkUrl ? (
             <a
-              href={`/smartlink/${smartlinkSlug}`}
+              href={smartlinkUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="px-3.5 py-2 rounded-xl bg-green-500/15 border border-green-500/30 text-green-400 text-xs font-black flex items-center gap-1.5 hover:bg-green-500 hover:text-black transition-all"
             >
-              View Creator Smartlink <ExternalLink className="w-3.5 h-3.5" />
+              Open External Smartlink <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          ) : (
+            <a
+              href={EXTERNAL_SMARTLINK_CREATE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-white/60 text-xs font-bold flex items-center gap-1.5 hover:border-green-400/40 hover:text-white transition-all"
+            >
+              smartlink.fastitmusic.in <ExternalLink className="w-3.5 h-3.5" />
             </a>
           )}
         </div>
@@ -280,6 +292,19 @@ export default function AdminLiveReleaseTools({
                 value={jioSaavnUrl}
                 onChange={(e) => setJioSaavnUrl(e.target.value)}
                 className="w-full bg-black/40 border border-white/10 rounded-xl py-2.5 px-4 text-xs text-white placeholder:text-white/20 focus:border-secondary/50 outline-none"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-black uppercase tracking-widest text-white/40">
+                External Smartlink URL (Optional)
+              </label>
+              <input
+                type="url"
+                placeholder="https://smartlink.fastitmusic.in/..."
+                value={smartlinkUrl}
+                onChange={(e) => setSmartlinkUrl(e.target.value)}
+                className="w-full bg-black/40 border border-white/10 rounded-xl py-2.5 px-4 text-xs text-white placeholder:text-white/20 focus:border-green-400/50 outline-none"
               />
             </div>
 

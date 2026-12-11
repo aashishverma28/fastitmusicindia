@@ -256,6 +256,22 @@ export default async function AdminReleaseDetailPage({
                     {release.language}
                   </p>
                 </div>
+                <div className="space-y-1">
+                  <p className="text-[10px] font-black uppercase text-white/30 flex items-center gap-1">
+                    <ShieldCheck className="w-3 h-3" /> © Copyright Line
+                  </p>
+                  <p className="text-sm font-bold text-white">
+                    © {release.copyrightYear} {release.copyrightHolder}
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[10px] font-black uppercase text-white/30 flex items-center gap-1">
+                    <BadgeCheck className="w-3 h-3" /> ℗ Phonographic Line
+                  </p>
+                  <p className="text-sm font-bold text-white">
+                    {release.pLine ? `℗ ${release.copyrightYear} ${release.pLine}` : "Not provided"}
+                  </p>
+                </div>
               </div>
 
               {release.description && (
@@ -398,7 +414,7 @@ export default async function AdminReleaseDetailPage({
             jioSaavnUrl={release.jioSaavnUrl}
             isrc={release.isrc}
             upc={release.upc}
-            smartlinkSlug={release.smartlinkSlug}
+            smartlinkUrl={release.smartlinkUrl}
             tracks={release.tracks.map((t) => ({
               id: t.id,
               trackNumber: t.trackNumber,

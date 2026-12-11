@@ -19,17 +19,23 @@ interface TrackPayload {
   master?: string;
 }
 
+interface NormalizedTrackData {
+  trackNumber: number;
+  title: string;
+  audioFileUrl: string;
+  duration: number;
+  featuredArtists: string | null;
+  lyricist: string | null;
+  composer: string | null;
+  producer: string | null;
+  mixer: string | null;
+  master: string | null;
+}
+
 function isWavUrl(url: string | undefined | null): boolean {
   if (!url || typeof url !== "string") return false;
   const cleanUrl = url.split("?")[0].split("#")[0].trim().toLowerCase();
   return cleanUrl.endsWith(".wav");
-}
-
-function getYouTubeId(url: string | undefined | null): string {
-  if (!url || typeof url !== "string") return "";
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-  const match = url.match(regExp);
-  return match && match[2].length === 11 ? match[2] : "";
 }
 
 function normalizeOptionalText(value: unknown): string | null {
@@ -41,6 +47,57 @@ function normalizeOptionalText(value: unknown): string | null {
 function normalizeDuration(value: unknown): number {
   const parsed = Number(value);
   return Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed) : 0;
+}
+
+function validateAndNormalizeTracks(
+  rawTracks: unknown,
+  releaseTitle: string
+): { tracks?: (NormalizedTrackData & { id?: string })[]; error?: string } {
+  const trackPayloads: TrackPayload[] = Array.isArray(rawTracks) ? rawTracks : [];
+  if (trackPayloads.length === 0) {
+    return { error: "At least one track with audio and credits is required." };
+  }
+
+  const normalized: (NormalizedTrackData & { id?: string })[] = [];
+
+  for (let i = 0; i < trackPayloads.length; i++) {
+    const track = trackPayloads[i];
+    const trackTitle =
+      (typeof track.title === "string" && track.title.trim()) ||
+      (trackPayloads.length === 1 ? releaseTitle : "");
+
+    if (!trackTitle) {
+      return { error: `Track ${i + 1} title is required.` };
+    }
+    if (!normalizeOptionalText(track.featuredArtists)) {
+      return { error: `Track ${i + 1}: Artist name(s) are required.` };
+    }
+    if (!normalizeOptionalText(track.lyricist)) {
+      return { error: `Track ${i + 1}: Writer / Lyricist credit is required.` };
+    }
+    if (!normalizeOptionalText(track.producer)) {
+      return { error: `Track ${i + 1}: Music Producer credit is required.` };
+    }
+    if (!isWavUrl(track.audioFileUrl)) {
+      return { error: `Track ${i + 1}: Please upload a valid .wav audio file.` };
+    }
+
+    normalized.push({
+      id: typeof track.id === "string" && track.id.trim() ? track.id.trim() : undefined,
+      trackNumber: typeof track.trackNumber === "number" && track.trackNumber > 0 ? track.trackNumber : i + 1,
+      title: trackTitle,
+      audioFileUrl: track.audioFileUrl!.trim(),
+      duration: normalizeDuration(track.duration),
+      featuredArtists: normalizeOptionalText(track.featuredArtists),
+      lyricist: normalizeOptionalText(track.lyricist),
+      composer: normalizeOptionalText(track.composer),
+      producer: normalizeOptionalText(track.producer),
+      mixer: normalizeOptionalText(track.mixer),
+      master: normalizeOptionalText(track.master),
+    });
+  }
+
+  return { tracks: normalized };
 }
 
 export async function POST(req: Request) {
@@ -62,16 +119,11 @@ export async function POST(req: Request) {
       language,
       releaseDate,
       copyrightHolder,
+      pLine,
       copyrightYear,
       isExplicit,
       artworkUrl,
       tracks,
-      // Legacy / Label fields preserved for Label portal compatibility
-      youtubeUrl,
-      spotifyUrl,
-      appleMusicUrl,
-      ytMusicUrl,
-      jioSaavnUrl,
     } = body;
 
     const cleanTitle = typeof title === "string" ? title.trim() : "";
@@ -118,33 +170,9 @@ export async function POST(req: Request) {
       artistId = selectedArtistId;
     }
 
-    const isArtistSubmission = session.user.role === "ARTIST";
-    const trackPayloads: TrackPayload[] = Array.isArray(tracks) ? tracks : [];
-
-    if (isArtistSubmission && trackPayloads.length === 0) {
-      return NextResponse.json({ error: "At least one track with audio and credits is required." }, { status: 400 });
-    }
-
-    if (trackPayloads.length > 0) {
-      for (let i = 0; i < trackPayloads.length; i++) {
-        const track = trackPayloads[i];
-        const trackTitle = (typeof track.title === "string" && track.title.trim()) || (trackPayloads.length === 1 ? cleanTitle : "");
-        if (!trackTitle) {
-          return NextResponse.json({ error: `Track ${i + 1} title is required.` }, { status: 400 });
-        }
-        if (!normalizeOptionalText(track.featuredArtists)) {
-          return NextResponse.json({ error: `Track ${i + 1}: Artist name(s) are required.` }, { status: 400 });
-        }
-        if (!normalizeOptionalText(track.lyricist)) {
-          return NextResponse.json({ error: `Track ${i + 1}: Writer / Lyricist credit is required.` }, { status: 400 });
-        }
-        if (!normalizeOptionalText(track.producer)) {
-          return NextResponse.json({ error: `Track ${i + 1}: Music Producer credit is required.` }, { status: 400 });
-        }
-        if (!isWavUrl(track.audioFileUrl)) {
-          return NextResponse.json({ error: `Track ${i + 1}: Please upload a valid .wav audio file.` }, { status: 400 });
-        }
-      }
+    const { tracks: normalizedTracks, error: trackValidationError } = validateAndNormalizeTracks(tracks, cleanTitle);
+    if (trackValidationError || !normalizedTracks) {
+      return NextResponse.json({ error: trackValidationError || "Invalid track data." }, { status: 400 });
     }
 
     const parsedYear = Number(copyrightYear);
@@ -153,33 +181,21 @@ export async function POST(req: Request) {
         ? parsedYear
         : new Date().getFullYear();
     const finalCopyrightHolder = normalizeOptionalText(copyrightHolder) || defaultCopyrightHolder;
+    const finalPLine = normalizeOptionalText(pLine);
+    const finalCoverArtUrl = normalizeOptionalText(artworkUrl);
 
-    const ytId = isArtistSubmission ? "" : getYouTubeId(youtubeUrl);
-    const finalCoverArtUrl =
-      normalizeOptionalText(artworkUrl) || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : null);
-
-    const tracksToCreate =
-      trackPayloads.length > 0
-        ? trackPayloads.map((track, index) => ({
-            trackNumber: typeof track.trackNumber === "number" && track.trackNumber > 0 ? track.trackNumber : index + 1,
-            title: (typeof track.title === "string" && track.title.trim()) || cleanTitle,
-            audioFileUrl: track.audioFileUrl!.trim(),
-            duration: normalizeDuration(track.duration),
-            featuredArtists: normalizeOptionalText(track.featuredArtists),
-            lyricist: normalizeOptionalText(track.lyricist),
-            composer: normalizeOptionalText(track.composer),
-            producer: normalizeOptionalText(track.producer),
-            mixer: normalizeOptionalText(track.mixer),
-            master: normalizeOptionalText(track.master),
-          }))
-        : [
-            {
-              trackNumber: 1,
-              title: cleanTitle,
-              audioFileUrl: normalizeOptionalText(youtubeUrl) || "https://mock-audio-url.mp3",
-              duration: 180,
-            },
-          ];
+    const tracksToCreate = normalizedTracks.map((track) => ({
+      trackNumber: track.trackNumber,
+      title: track.title,
+      audioFileUrl: track.audioFileUrl,
+      duration: track.duration,
+      featuredArtists: track.featuredArtists,
+      lyricist: track.lyricist,
+      composer: track.composer,
+      producer: track.producer,
+      mixer: track.mixer,
+      master: track.master,
+    }));
 
     // Create Release with Tracks in a single operation
     const result = await prisma.release.create({
@@ -193,14 +209,16 @@ export async function POST(req: Request) {
         language: cleanLanguage,
         releaseDate: parsedReleaseDate,
         copyrightHolder: finalCopyrightHolder,
+        pLine: finalPLine,
         copyrightYear: finalCopyrightYear,
         isExplicit: Boolean(isExplicit),
         coverArtUrl: finalCoverArtUrl,
-        youtubeUrl: isArtistSubmission ? null : normalizeOptionalText(youtubeUrl),
-        spotifyUrl: isArtistSubmission ? null : normalizeOptionalText(spotifyUrl),
-        appleMusicUrl: isArtistSubmission ? null : normalizeOptionalText(appleMusicUrl),
-        ytMusicUrl: isArtistSubmission ? null : normalizeOptionalText(ytMusicUrl),
-        jioSaavnUrl: isArtistSubmission ? null : normalizeOptionalText(jioSaavnUrl),
+        youtubeUrl: null,
+        spotifyUrl: null,
+        appleMusicUrl: null,
+        ytMusicUrl: null,
+        jioSaavnUrl: null,
+        smartlinkUrl: null,
         status: "SUBMITTED",
         allowEdit: false,
         labelId,
@@ -272,7 +290,7 @@ export async function GET() {
 export async function PUT(req: Request) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session) {
+    if (!session || (session.user.role !== "ARTIST" && session.user.role !== "LABEL")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -287,15 +305,11 @@ export async function PUT(req: Request) {
       language,
       releaseDate,
       copyrightHolder,
+      pLine,
       copyrightYear,
       isExplicit,
       artworkUrl,
       tracks,
-      youtubeUrl,
-      spotifyUrl,
-      appleMusicUrl,
-      ytMusicUrl,
-      jioSaavnUrl,
     } = body;
 
     if (!id) {
@@ -339,31 +353,9 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: "Album title is required when release type is Album." }, { status: 400 });
     }
 
-    const isArtistEdit = session.user.role === "ARTIST";
-    const trackPayloads: TrackPayload[] = Array.isArray(tracks) ? tracks : [];
-
-    if (trackPayloads.length > 0) {
-      for (let i = 0; i < trackPayloads.length; i++) {
-        const track = trackPayloads[i];
-        const trackTitle = (typeof track.title === "string" && track.title.trim()) || (trackPayloads.length === 1 ? cleanTitle : "");
-        if (!trackTitle) {
-          return NextResponse.json({ error: `Track ${i + 1} title is required.` }, { status: 400 });
-        }
-        if (isArtistEdit) {
-          if (!normalizeOptionalText(track.featuredArtists)) {
-            return NextResponse.json({ error: `Track ${i + 1}: Artist name(s) are required.` }, { status: 400 });
-          }
-          if (!normalizeOptionalText(track.lyricist)) {
-            return NextResponse.json({ error: `Track ${i + 1}: Writer / Lyricist credit is required.` }, { status: 400 });
-          }
-          if (!normalizeOptionalText(track.producer)) {
-            return NextResponse.json({ error: `Track ${i + 1}: Music Producer credit is required.` }, { status: 400 });
-          }
-          if (!isWavUrl(track.audioFileUrl)) {
-            return NextResponse.json({ error: `Track ${i + 1}: Please upload a valid .wav audio file.` }, { status: 400 });
-          }
-        }
-      }
+    const { tracks: normalizedTracks, error: trackValidationError } = validateAndNormalizeTracks(tracks, cleanTitle);
+    if (trackValidationError || !normalizedTracks) {
+      return NextResponse.json({ error: trackValidationError || "Invalid track data." }, { status: 400 });
     }
 
     const parsedYear = Number(copyrightYear);
@@ -372,11 +364,8 @@ export async function PUT(req: Request) {
         ? parsedYear
         : existing.copyrightYear;
 
-    const ytId = isArtistEdit ? "" : getYouTubeId(youtubeUrl);
     const finalCoverArtUrl =
-      artworkUrl !== undefined
-        ? normalizeOptionalText(artworkUrl) || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : null)
-        : existing.coverArtUrl;
+      artworkUrl !== undefined ? normalizeOptionalText(artworkUrl) : existing.coverArtUrl;
 
     const updated = await prisma.$transaction(async (tx) => {
       const release = await tx.release.update({
@@ -389,11 +378,15 @@ export async function PUT(req: Request) {
           subGenre: subGenre !== undefined ? normalizeOptionalText(subGenre) : existing.subGenre,
           language: typeof language === "string" && language.trim() ? language.trim() : existing.language,
           releaseDate: parsedReleaseDate,
-          copyrightHolder: normalizeOptionalText(copyrightHolder) || existing.copyrightHolder,
+          copyrightHolder:
+            copyrightHolder !== undefined
+              ? normalizeOptionalText(copyrightHolder) || existing.copyrightHolder
+              : existing.copyrightHolder,
+          pLine: pLine !== undefined ? normalizeOptionalText(pLine) : existing.pLine,
           copyrightYear: finalCopyrightYear,
           isExplicit: typeof isExplicit === "boolean" ? isExplicit : existing.isExplicit,
           coverArtUrl: finalCoverArtUrl,
-          youtubeUrl: isArtistEdit ? null : youtubeUrl !== undefined ? normalizeOptionalText(youtubeUrl) : existing.youtubeUrl,
+          youtubeUrl: null,
           spotifyUrl: existing.spotifyUrl,
           appleMusicUrl: existing.appleMusicUrl,
           ytMusicUrl: existing.ytMusicUrl,
@@ -403,54 +396,43 @@ export async function PUT(req: Request) {
         },
       });
 
-      if (trackPayloads.length > 0) {
-        const existingTrackIds = new Set(existing.tracks.map((t) => t.id));
-        const keptTrackIds = new Set<string>();
+      const existingTrackIds = new Set(existing.tracks.map((t) => t.id));
+      const keptTrackIds = new Set<string>();
 
-        for (let i = 0; i < trackPayloads.length; i++) {
-          const track = trackPayloads[i];
-          const trackData = {
-            trackNumber: typeof track.trackNumber === "number" && track.trackNumber > 0 ? track.trackNumber : i + 1,
-            title: (typeof track.title === "string" && track.title.trim()) || cleanTitle,
-            audioFileUrl: track.audioFileUrl!.trim(),
-            duration: normalizeDuration(track.duration),
-            featuredArtists: normalizeOptionalText(track.featuredArtists),
-            lyricist: normalizeOptionalText(track.lyricist),
-            composer: normalizeOptionalText(track.composer),
-            producer: normalizeOptionalText(track.producer),
-            mixer: normalizeOptionalText(track.mixer),
-            master: normalizeOptionalText(track.master),
-          };
+      for (const track of normalizedTracks) {
+        const trackData = {
+          trackNumber: track.trackNumber,
+          title: track.title,
+          audioFileUrl: track.audioFileUrl,
+          duration: track.duration,
+          featuredArtists: track.featuredArtists,
+          lyricist: track.lyricist,
+          composer: track.composer,
+          producer: track.producer,
+          mixer: track.mixer,
+          master: track.master,
+        };
 
-          if (track.id && existingTrackIds.has(track.id)) {
-            keptTrackIds.add(track.id);
-            await tx.track.update({
-              where: { id: track.id },
-              data: trackData,
-            });
-          } else {
-            await tx.track.create({
-              data: {
-                releaseId: id,
-                ...trackData,
-              },
-            });
-          }
-        }
-
-        const removedTrackIds = existing.tracks.filter((t) => !keptTrackIds.has(t.id)).map((t) => t.id);
-        if (removedTrackIds.length > 0) {
-          await tx.track.deleteMany({
-            where: { id: { in: removedTrackIds }, releaseId: id },
+        if (track.id && existingTrackIds.has(track.id)) {
+          keptTrackIds.add(track.id);
+          await tx.track.update({
+            where: { id: track.id },
+            data: trackData,
+          });
+        } else {
+          await tx.track.create({
+            data: {
+              releaseId: id,
+              ...trackData,
+            },
           });
         }
-      } else if (!isArtistEdit && existing.tracks[0]) {
-        await tx.track.update({
-          where: { id: existing.tracks[0].id },
-          data: {
-            title: cleanTitle,
-            audioFileUrl: normalizeOptionalText(youtubeUrl) || existing.tracks[0].audioFileUrl,
-          },
+      }
+
+      const removedTrackIds = existing.tracks.filter((t) => !keptTrackIds.has(t.id)).map((t) => t.id);
+      if (removedTrackIds.length > 0) {
+        await tx.track.deleteMany({
+          where: { id: { in: removedTrackIds }, releaseId: id },
         });
       }
 

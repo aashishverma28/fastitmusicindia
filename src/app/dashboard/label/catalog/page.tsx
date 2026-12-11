@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, SetStateAction } from "react";
 import { 
   Music, 
   Search, 
@@ -8,6 +8,7 @@ import {
   Plus, 
   ExternalLink, 
   CheckCircle2, 
+  AlertCircle,
   Play,
   Users,
   LayoutGrid,
@@ -26,8 +27,16 @@ import EmptyState from "@/components/shared/EmptyState";
 import CreateSmartlinkModal, {
   SmartlinkReleaseTarget,
 } from "@/components/shared/CreateSmartlinkModal";
+import TrackCreditsAudioSection from "@/components/releases/TrackCreditsAudioSection";
 import { uploadFile } from "@/lib/supabase";
 import { getReleaseStatusMeta } from "@/lib/release-status";
+import {
+  createEditableReleaseState,
+  EditableReleaseFormState,
+  MAX_ARTWORK_FILE_SIZE_BYTES,
+  ReleaseTrackForm,
+  validateTrackFormList,
+} from "@/lib/release-form";
 
 export default function LabelCatalogPage() {
   const [releases, setReleases] = useState<any[]>([]);
@@ -39,65 +48,118 @@ export default function LabelCatalogPage() {
   const showSuccess = searchParams.get("success");
 
   // Edit release state
-  const [editingRelease, setEditingRelease] = useState<any | null>(null);
+  const [editingRelease, setEditingRelease] = useState<EditableReleaseFormState | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
+  const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
+  const [editError, setEditError] = useState("");
   const [smartlinkTarget, setSmartlinkTarget] = useState<SmartlinkReleaseTarget | null>(null);
+
+  const isMultiTrackEdit = editingRelease?.type === "Album" || editingRelease?.type === "EP";
 
   const handleEditClick = (rel: any) => {
     if (!rel.allowEdit) return;
-    setEditingRelease({
-      id: rel.id,
-      title: rel.title || "",
-      type: rel.type || "Single",
-      genre: rel.genre || "",
-      subGenre: rel.subGenre || "",
-      language: rel.language || "",
-      releaseDate: rel.releaseDate ? new Date(rel.releaseDate).toISOString().split('T')[0] : "",
-      copyrightHolder: rel.copyrightHolder || "",
-      copyrightYear: rel.copyrightYear || new Date().getFullYear(),
-      isExplicit: rel.isExplicit || false,
-      youtubeUrl: rel.youtubeUrl || "",
-      artworkUrl: rel.coverArtUrl || "",
-      spotifyUrl: rel.spotifyUrl || "",
-      appleMusicUrl: rel.appleMusicUrl || "",
-      ytMusicUrl: rel.ytMusicUrl || "",
-      jioSaavnUrl: rel.jioSaavnUrl || ""
+    setEditError("");
+    setEditingRelease(createEditableReleaseState(rel));
+  };
+
+  const setEditTracks = (updater: SetStateAction<ReleaseTrackForm[]>) => {
+    setEditingRelease((prev) => {
+      if (!prev) return null;
+      return {
+        ...prev,
+        tracks: typeof updater === "function" ? updater(prev.tracks) : updater,
+      };
     });
   };
 
   const handleEditUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setIsUploading(true);
+    if (file.size > MAX_ARTWORK_FILE_SIZE_BYTES) {
+      setEditError("Cover art exceeds the 50MB maximum limit.");
+      return;
+    }
+    setEditError("");
+    setUploadingTarget("artwork");
     try {
       const url = await uploadFile(file, "releases", "artwork");
-      setEditingRelease((prev: any) => ({ ...prev, artworkUrl: url }));
-    } catch (err: any) {
-      alert(`Upload failed: ${err.message}`);
+      setEditingRelease((prev) => (prev ? { ...prev, artworkUrl: url } : null));
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Upload error";
+      setEditError(`Artwork upload failed: ${message}`);
     } finally {
-      setIsUploading(false);
+      setUploadingTarget(null);
     }
   };
 
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!editingRelease) return;
+
+    setEditError("");
+
+    if (editingRelease.type === "Album" && !editingRelease.albumTitle.trim()) {
+      setEditError("Album Title is required when release type is Album.");
+      return;
+    }
+
+    if (!editingRelease.copyrightHolder.trim()) {
+      setEditError("© Line Name (copyright holder) is required.");
+      return;
+    }
+
+    if (!editingRelease.pLine.trim()) {
+      setEditError("℗ Line Name (phonographic owner) is required.");
+      return;
+    }
+
+    const isMultiTrack = editingRelease.type === "Album" || editingRelease.type === "EP";
+    const trackValidationError = validateTrackFormList(
+      editingRelease.tracks,
+      isMultiTrack,
+      editingRelease.title
+    );
+    if (trackValidationError) {
+      setEditError(trackValidationError);
+      return;
+    }
+
     setIsUpdating(true);
     try {
+      const payload = {
+        ...editingRelease,
+        albumTitle: editingRelease.type === "Album" ? editingRelease.albumTitle.trim() : null,
+        copyrightHolder: editingRelease.copyrightHolder.trim(),
+        pLine: editingRelease.pLine.trim(),
+        tracks: editingRelease.tracks.map((track, idx) => ({
+          id: track.id,
+          trackNumber: idx + 1,
+          title: isMultiTrack ? track.title.trim() || editingRelease.title.trim() : editingRelease.title.trim(),
+          featuredArtists: track.featuredArtists.trim(),
+          lyricist: track.lyricist.trim(),
+          composer: track.composer.trim(),
+          producer: track.producer.trim(),
+          mixer: track.mixer.trim(),
+          master: track.master.trim(),
+          audioFileUrl: track.audioFileUrl,
+          duration: track.duration,
+        })),
+      };
+
       const res = await fetch("/api/releases", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(editingRelease)
+        body: JSON.stringify(payload)
       });
       if (res.ok) {
         setEditingRelease(null);
         fetchReleases(); // refresh table
       } else {
         const errorData = await res.json();
-        alert(`Failed to update release: ${errorData.error}`);
+        setEditError(errorData.error || "Failed to update release.");
       }
-    } catch (err) {
-      alert("Error updating release.");
+    } catch {
+      setEditError("Error updating release. Please try again.");
     } finally {
       setIsUpdating(false);
     }
@@ -144,8 +206,10 @@ export default function LabelCatalogPage() {
     if (!q) return true;
     return (
       (rel.title || "").toLowerCase().includes(q) ||
+      (rel.albumTitle || "").toLowerCase().includes(q) ||
       (rel.artist?.stageName || "").toLowerCase().includes(q) ||
-      (rel.isrc || "").toLowerCase().includes(q)
+      (rel.isrc || "").toLowerCase().includes(q) ||
+      (rel.upc || "").toLowerCase().includes(q)
     );
   });
 
@@ -262,7 +326,7 @@ export default function LabelCatalogPage() {
                             <div>
                               <h4 className="font-bold text-white group-hover:text-primary transition-colors">{rel.title}</h4>
                               <p className="text-[10px] font-black uppercase tracking-widest text-white/30">
-                                {rel.type} • {rel.genre}
+                                {rel.type}{rel.type === "Album" && rel.albumTitle ? ` • ${rel.albumTitle}` : ""} • {rel.genre}
                                 {rel.totalEarnings > 0 ? ` • ₹${rel.totalEarnings.toLocaleString()} Earned` : ""}
                               </p>
                               {rel.adminFeedback && (
@@ -314,17 +378,20 @@ export default function LabelCatalogPage() {
                                       title: rel.title,
                                       albumTitle: rel.albumTitle,
                                       spotifyUrl: rel.spotifyUrl,
-                                      smartlinkSlug: rel.smartlinkSlug,
+                                      appleMusicUrl: rel.appleMusicUrl,
+                                      ytMusicUrl: rel.ytMusicUrl,
+                                      jioSaavnUrl: rel.jioSaavnUrl,
+                                      smartlinkUrl: rel.smartlinkUrl,
                                     })
                                   }
                                   className="px-3.5 py-2 rounded-xl bg-green-500/15 text-green-300 border border-green-500/30 text-xs font-bold hover:bg-green-500 hover:text-black transition-all inline-flex items-center gap-1.5"
                                 >
                                   <Link2 className="w-3.5 h-3.5" />
-                                  {rel.smartlinkSlug ? "View Smartlink" : "Create Smartlink"}
+                                  {rel.smartlinkUrl ? "Smartlink Ready" : "Create Smartlink"}
                                 </button>
                               )}
                               <Link 
-                                href={rel.smartlinkSlug ? `/smartlink/${rel.smartlinkSlug}` : `/releases/${rel.slug || rel.id}`}
+                                href={rel.smartlinkUrl || rel.spotifyUrl || `/releases/${rel.slug || rel.id}`}
                                 target="_blank"
                                 className="p-2.5 rounded-xl bg-white/5 text-white/40 border border-white/5 hover:text-white hover:bg-white/10 transition-all"
                               >
@@ -375,17 +442,20 @@ export default function LabelCatalogPage() {
                                   title: rel.title,
                                   albumTitle: rel.albumTitle,
                                   spotifyUrl: rel.spotifyUrl,
-                                  smartlinkSlug: rel.smartlinkSlug,
+                                  appleMusicUrl: rel.appleMusicUrl,
+                                  ytMusicUrl: rel.ytMusicUrl,
+                                  jioSaavnUrl: rel.jioSaavnUrl,
+                                  smartlinkUrl: rel.smartlinkUrl,
                                 });
                               }}
                               className="w-10 h-10 rounded-full bg-green-400 flex items-center justify-center text-black hover:scale-110 transition-transform"
-                              title={rel.smartlinkSlug ? "View Smartlink" : "Create Smartlink"}
+                              title={rel.smartlinkUrl ? "Smartlink Ready" : "Create Smartlink"}
                             >
                                <Link2 className="w-4 h-4 text-black" />
                             </button>
                           )}
                           <Link 
-                            href={rel.smartlinkSlug ? `/smartlink/${rel.smartlinkSlug}` : `/releases/${rel.slug || rel.id}`}
+                            href={rel.smartlinkUrl || rel.spotifyUrl || `/releases/${rel.slug || rel.id}`}
                             target="_blank"
                             className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-black hover:scale-110 transition-transform"
                           >
@@ -416,8 +486,9 @@ export default function LabelCatalogPage() {
       {/* Edit Release Modal */}
       {editingRelease && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
-          <div className="bg-[var(--card-bg)] border-2 border-[var(--glass-border)] rounded-[2.5rem] p-8 max-w-2xl w-full my-8 space-y-6 relative max-h-[90vh] overflow-y-auto shadow-2xl">
+          <div className="bg-[var(--card-bg)] border-2 border-[var(--glass-border)] rounded-[2.5rem] p-8 max-w-3xl w-full my-8 space-y-6 relative max-h-[90vh] overflow-y-auto shadow-2xl">
             <button 
+              type="button"
               onClick={() => setEditingRelease(null)}
               className="absolute top-6 right-6 p-2 rounded-xl bg-[var(--background)] text-[var(--foreground)]/40 hover:text-[var(--foreground)] transition-all border border-[var(--glass-border)]"
             >
@@ -426,8 +497,15 @@ export default function LabelCatalogPage() {
 
             <div>
               <h2 className="text-2xl font-black text-[var(--foreground)] italic">Edit Release</h2>
-              <p className="text-[var(--foreground)]/40 text-xs font-sans">Modify metadata, visual art, and store platform links.</p>
+              <p className="text-[var(--foreground)]/40 text-xs font-sans">Modify release metadata, artist credits, © / ℗ rights lines, cover art, and .wav audio masters.</p>
             </div>
+
+            {editError && (
+              <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center gap-3 text-red-400 text-xs font-bold">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                {editError}
+              </div>
+            )}
 
             <form onSubmit={handleEditSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -446,7 +524,13 @@ export default function LabelCatalogPage() {
                   <select 
                     className="w-full bg-[var(--background)] border border-[var(--glass-border)] rounded-xl py-3 px-4 text-[var(--foreground)] text-xs outline-none focus:border-primary/40 appearance-none"
                     value={editingRelease.type}
-                    onChange={(e) => setEditingRelease({...editingRelease, type: e.target.value})}
+                    onChange={(e) =>
+                      setEditingRelease({
+                        ...editingRelease,
+                        type: e.target.value,
+                        albumTitle: e.target.value === "Album" ? editingRelease.albumTitle : "",
+                      })
+                    }
                   >
                     <option value="Single" style={{ background: "var(--card-bg)", color: "var(--foreground)" }}>Single</option>
                     <option value="EP" style={{ background: "var(--card-bg)", color: "var(--foreground)" }}>EP</option>
@@ -454,6 +538,22 @@ export default function LabelCatalogPage() {
                   </select>
                 </div>
               </div>
+
+              {editingRelease.type === "Album" && (
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-primary">
+                    Album Title *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Enter Album Title"
+                    className="w-full bg-[var(--background)] border border-primary/40 rounded-xl py-3 px-4 text-[var(--foreground)] text-xs outline-none focus:border-primary focus:ring-0"
+                    value={editingRelease.albumTitle}
+                    onChange={(e) => setEditingRelease({ ...editingRelease, albumTitle: e.target.value })}
+                  />
+                </div>
+              )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
@@ -502,7 +602,7 @@ export default function LabelCatalogPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]/50">Copyright Holder</label>
+                  <label className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]/50">© Line Name (Copyright Holder) *</label>
                   <input 
                     type="text" 
                     required
@@ -512,42 +612,49 @@ export default function LabelCatalogPage() {
                   />
                 </div>
                 <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]/50">℗ Line Name (Phonographic Owner) *</label>
+                  <input 
+                    type="text" 
+                    required
+                    placeholder="Sound recording owner"
+                    className="w-full bg-[var(--background)] border border-[var(--glass-border)] rounded-xl py-3 px-4 text-[var(--foreground)] text-xs outline-none focus:border-primary/40 focus:ring-0"
+                    value={editingRelease.pLine}
+                    onChange={(e) => setEditingRelease({...editingRelease, pLine: e.target.value})}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                <div className="space-y-1">
                   <label className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]/50">Copyright Year</label>
                   <input 
                     type="number" 
                     required
                     className="w-full bg-[var(--background)] border border-[var(--glass-border)] rounded-xl py-3 px-4 text-[var(--foreground)] text-xs outline-none focus:border-primary/40 focus:ring-0"
                     value={editingRelease.copyrightYear}
-                    onChange={(e) => setEditingRelease({...editingRelease, copyrightYear: parseInt(e.target.value)})}
+                    onChange={(e) =>
+                      setEditingRelease({
+                        ...editingRelease,
+                        copyrightYear: parseInt(e.target.value, 10) || new Date().getFullYear(),
+                      })
+                    }
                   />
+                </div>
+
+                <div className="flex items-center gap-2 pt-4">
+                  <input 
+                    type="checkbox" 
+                    id="edit-explicit"
+                    className="rounded bg-[var(--background)] border-[var(--glass-border)] text-primary focus:ring-0 w-4 h-4 cursor-pointer"
+                    checked={editingRelease.isExplicit}
+                    onChange={(e) => setEditingRelease({...editingRelease, isExplicit: e.target.checked})}
+                  />
+                  <label htmlFor="edit-explicit" className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]/50 cursor-pointer">Explicit Content</label>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <input 
-                  type="checkbox" 
-                  id="edit-explicit"
-                  className="rounded bg-[var(--background)] border-[var(--glass-border)] text-primary focus:ring-0 w-4 h-4 cursor-pointer"
-                  checked={editingRelease.isExplicit}
-                  onChange={(e) => setEditingRelease({...editingRelease, isExplicit: e.target.checked})}
-                />
-                <label htmlFor="edit-explicit" className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]/50 cursor-pointer">Explicit Content</label>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]/50">YouTube Video URL</label>
-                <input 
-                  type="url" 
-                  required
-                  placeholder="https://..."
-                  className="w-full bg-[var(--background)] border border-[var(--glass-border)] rounded-xl py-3 px-4 text-[var(--foreground)] text-xs outline-none focus:border-primary/40 focus:ring-0"
-                  value={editingRelease.youtubeUrl}
-                  onChange={(e) => setEditingRelease({...editingRelease, youtubeUrl: e.target.value})}
-                />
-              </div>
-
               <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]/50">Cover Image artwork (Optional)</label>
+                <label className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]/50">Cover Image Artwork (Optional — Max 50MB)</label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="relative group aspect-square bg-[var(--background)] border border-[var(--glass-border)] rounded-2xl overflow-hidden flex flex-col items-center justify-center p-4">
                     {editingRelease.artworkUrl ? (
@@ -569,9 +676,9 @@ export default function LabelCatalogPage() {
                       accept="image/*"
                       className="absolute inset-0 opacity-0 cursor-pointer z-20"
                       onChange={handleEditUpload}
-                      disabled={isUploading}
+                      disabled={!!uploadingTarget}
                     />
-                    {isUploading && (
+                    {uploadingTarget === "artwork" && (
                       <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-30">
                         <Loader2 className="w-5 h-5 text-primary animate-spin" />
                       </div>
@@ -591,47 +698,17 @@ export default function LabelCatalogPage() {
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <label className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]/50">Streaming Platform Links (Optional)</label>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-[var(--foreground)]/40">Spotify</label>
-                    <input 
-                      type="url" 
-                      className="w-full bg-[var(--background)] border border-[var(--glass-border)] rounded-xl py-2 px-3 text-[var(--foreground)] text-xs outline-none focus:border-primary/40 focus:ring-0"
-                      value={editingRelease.spotifyUrl}
-                      onChange={(e) => setEditingRelease({...editingRelease, spotifyUrl: e.target.value})}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-[var(--foreground)]/40">Apple Music</label>
-                    <input 
-                      type="url" 
-                      className="w-full bg-[var(--background)] border border-[var(--glass-border)] rounded-xl py-2 px-3 text-[var(--foreground)] text-xs outline-none focus:border-primary/40 focus:ring-0"
-                      value={editingRelease.appleMusicUrl}
-                      onChange={(e) => setEditingRelease({...editingRelease, appleMusicUrl: e.target.value})}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-[var(--foreground)]/40">YouTube Music</label>
-                    <input 
-                      type="url" 
-                      className="w-full bg-[var(--background)] border border-[var(--glass-border)] rounded-xl py-2 px-3 text-[var(--foreground)] text-xs outline-none focus:border-primary/40 focus:ring-0"
-                      value={editingRelease.ytMusicUrl}
-                      onChange={(e) => setEditingRelease({...editingRelease, ytMusicUrl: e.target.value})}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[9px] font-bold text-[var(--foreground)]/40">JioSaavn</label>
-                    <input 
-                      type="url" 
-                      className="w-full bg-[var(--background)] border border-[var(--glass-border)] rounded-xl py-2 px-3 text-[var(--foreground)] text-xs outline-none focus:border-primary/40 focus:ring-0"
-                      value={editingRelease.jioSaavnUrl}
-                      onChange={(e) => setEditingRelease({...editingRelease, jioSaavnUrl: e.target.value})}
-                    />
-                  </div>
-                </div>
-              </div>
+              <TrackCreditsAudioSection
+                tracks={editingRelease.tracks}
+                releaseTitle={editingRelease.title}
+                isMultiTrack={Boolean(isMultiTrackEdit)}
+                uploadingField={uploadingTarget}
+                onTracksChange={setEditTracks}
+                onUploadingChange={setUploadingTarget}
+                onError={setEditError}
+                variant="modal"
+                idPrefix="label-edit"
+              />
 
               <div className="pt-4 flex gap-4">
                 <button 
@@ -643,8 +720,8 @@ export default function LabelCatalogPage() {
                 </button>
                 <button 
                   type="submit"
-                  disabled={isUpdating || isUploading}
-                  className="w-1/2 btn-gradient py-4 rounded-xl text-black text-xs font-black uppercase tracking-widest hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                  disabled={isUpdating || !!uploadingTarget}
+                  className="w-1/2 btn-gradient py-4 rounded-xl text-black text-xs font-black uppercase tracking-widest hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Changes"}
                 </button>
@@ -658,11 +735,11 @@ export default function LabelCatalogPage() {
         <CreateSmartlinkModal
           release={smartlinkTarget}
           onClose={() => setSmartlinkTarget(null)}
-          onCreated={(releaseId, smartlinkSlug) => {
+          onSaved={(releaseId, smartlinkUrl) => {
             setReleases((prev) =>
-              prev.map((r) => (r.id === releaseId ? { ...r, smartlinkSlug } : r))
+              prev.map((r) => (r.id === releaseId ? { ...r, smartlinkUrl } : r))
             );
-            setSmartlinkTarget((prev) => (prev ? { ...prev, smartlinkSlug } : null));
+            setSmartlinkTarget((prev) => (prev ? { ...prev, smartlinkUrl } : null));
           }}
         />
       )}

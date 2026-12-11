@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
+import { isValidExternalSmartlinkUrl } from "@/lib/release-form";
 
 function normalizeOptionalUrl(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -47,12 +48,20 @@ async function handleLiveLinksUpdate(
     const appleMusicUrl = normalizeOptionalUrl(body.appleMusicUrl);
     const ytMusicUrl = normalizeOptionalUrl(body.ytMusicUrl);
     const jioSaavnUrl = normalizeOptionalUrl(body.jioSaavnUrl);
+    const smartlinkUrl = normalizeOptionalUrl(body.smartlinkUrl);
     const isrc = normalizeOptionalUrl(body.isrc);
     const upc = normalizeOptionalUrl(body.upc);
 
     if (spotifyUrl && !isValidSpotifyUrl(spotifyUrl)) {
       return NextResponse.json(
         { error: "Please enter a valid Spotify URL (https://open.spotify.com/...)." },
+        { status: 400 }
+      );
+    }
+
+    if (smartlinkUrl && !isValidExternalSmartlinkUrl(smartlinkUrl)) {
+      return NextResponse.json(
+        { error: "Smartlink URL must be an https:// link from smartlink.fastitmusic.in or fastit.link." },
         { status: 400 }
       );
     }
@@ -95,6 +104,7 @@ async function handleLiveLinksUpdate(
         appleMusicUrl,
         ytMusicUrl,
         jioSaavnUrl,
+        ...(body.smartlinkUrl !== undefined ? { smartlinkUrl } : {}),
         isrc,
         upc,
       },
@@ -113,7 +123,7 @@ async function handleLiveLinksUpdate(
               userId,
               type: "SMARTLINK_READY",
               title: "Spotify Link Added — Create Smartlink Ready",
-              message: `Admin added the Spotify link for "${existing.title}". You can now click Create Smartlink in your catalog.`,
+              message: `Admin added the Spotify link for "${existing.title}". Click Create Smartlink in your catalog to launch it on smartlink.fastitmusic.in.`,
             })),
           });
         } catch (notifErr) {

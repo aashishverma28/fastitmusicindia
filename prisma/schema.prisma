@@ -188,6 +188,7 @@ model Release {
   language        String
   releaseDate     DateTime
   copyrightHolder String
+  pLine           String?
   copyrightYear   Int
   description     String?       @db.Text
   isExplicit      Boolean       @default(false)
@@ -202,7 +203,7 @@ model Release {
   appleMusicUrl   String?
   ytMusicUrl      String?
   jioSaavnUrl     String?
-  smartlinkSlug   String?       @unique
+  smartlinkUrl    String?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 

@@ -2,17 +2,12 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
+import {
+  EXTERNAL_SMARTLINK_CREATE_URL,
+  isValidExternalSmartlinkUrl,
+} from "@/lib/release-form";
 
-function toUrlSlug(input: string): string {
-  return input
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
-}
-
-export async function POST(
+async function saveExternalSmartlink(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -23,12 +18,8 @@ export async function POST(
     }
 
     const { id } = await params;
-    let body: { customSlug?: string } = {};
-    try {
-      body = await req.json();
-    } catch {
-      body = {};
-    }
+    const body = await req.json().catch(() => ({}));
+    const rawUrl = typeof body.smartlinkUrl === "string" ? body.smartlinkUrl.trim() : "";
 
     const release = await prisma.release.findFirst({
       where: {
@@ -37,10 +28,9 @@ export async function POST(
       },
       select: {
         id: true,
-        title: true,
         status: true,
         spotifyUrl: true,
-        smartlinkSlug: true,
+        smartlinkUrl: true,
       },
     });
 
@@ -58,49 +48,54 @@ export async function POST(
       );
     }
 
-    const requestedRawSlug =
-      typeof body.customSlug === "string" && body.customSlug.trim() ? body.customSlug : "";
-
-    if (!requestedRawSlug && release.smartlinkSlug) {
-      return NextResponse.json({
-        success: true,
-        smartlinkSlug: release.smartlinkSlug,
-        smartlinkPath: `/smartlink/${release.smartlinkSlug}`,
-      });
+    if (!rawUrl) {
+      return NextResponse.json(
+        {
+          error: "Please enter a valid Smartlink URL from https://smartlink.fastitmusic.in/.",
+          createUrl: EXTERNAL_SMARTLINK_CREATE_URL,
+        },
+        { status: 400 }
+      );
     }
 
-    const baseSlug = toUrlSlug(requestedRawSlug || release.title) || `release-${release.id.slice(-6)}`;
-    let candidateSlug = baseSlug;
-
-    const existingOwner = await prisma.release.findUnique({
-      where: { smartlinkSlug: candidateSlug },
-      select: { id: true },
-    });
-
-    if (existingOwner && existingOwner.id !== release.id) {
-      if (requestedRawSlug) {
-        return NextResponse.json(
-          { error: "That custom Smartlink URL is already taken. Please choose another slug." },
-          { status: 409 }
-        );
-      }
-      candidateSlug = `${baseSlug}-${release.id.slice(-5).toLowerCase()}`;
+    if (!isValidExternalSmartlinkUrl(rawUrl)) {
+      return NextResponse.json(
+        {
+          error:
+            "Smartlink URL must be an https:// link from smartlink.fastitmusic.in or fastit.link.",
+        },
+        { status: 400 }
+      );
     }
 
     const updated = await prisma.release.update({
       where: { id: release.id },
-      data: { smartlinkSlug: candidateSlug },
-      select: { id: true, smartlinkSlug: true },
+      data: { smartlinkUrl: rawUrl },
+      select: { id: true, smartlinkUrl: true },
     });
 
     return NextResponse.json({
       success: true,
-      smartlinkSlug: updated.smartlinkSlug,
-      smartlinkPath: `/smartlink/${updated.smartlinkSlug}`,
+      smartlinkUrl: updated.smartlinkUrl,
+      createUrl: EXTERNAL_SMARTLINK_CREATE_URL,
     });
   } catch (error: unknown) {
-    console.error("Failed to create smartlink:", error);
+    console.error("Failed to save external smartlink:", error);
     const message = error instanceof Error ? error.message : "Internal server error";
     return NextResponse.json({ error: message }, { status: 500 });
   }
+}
+
+export async function PATCH(
+  req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  return saveExternalSmartlink(req, context);
+}
+
+export async function POST(
+  req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  return saveExternalSmartlink(req, context);
 }

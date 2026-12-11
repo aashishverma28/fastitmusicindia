@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, SetStateAction } from "react";
 import {
   Music,
   Search,
@@ -14,8 +14,6 @@ import {
   X,
   Loader2,
   Check,
-  Trash2,
-  FileAudio,
   Lock,
   Link2,
 } from "lucide-react";
@@ -25,33 +23,16 @@ import EmptyState from "@/components/shared/EmptyState";
 import CreateSmartlinkModal, {
   SmartlinkReleaseTarget,
 } from "@/components/shared/CreateSmartlinkModal";
+import TrackCreditsAudioSection from "@/components/releases/TrackCreditsAudioSection";
 import { uploadFile } from "@/lib/supabase";
 import { getReleaseStatusMeta } from "@/lib/release-status";
 import {
-  createEmptyTrack,
-  extractAudioDuration,
-  formatDuration,
-  formatFileSizeMb,
+  createEditableReleaseState,
+  EditableReleaseFormState,
   MAX_ARTWORK_FILE_SIZE_BYTES,
   ReleaseTrackForm,
-  validateWavFile,
+  validateTrackFormList,
 } from "@/lib/release-form";
-
-interface EditableReleaseState {
-  id: string;
-  title: string;
-  type: string;
-  albumTitle: string;
-  genre: string;
-  subGenre: string;
-  language: string;
-  releaseDate: string;
-  copyrightHolder: string;
-  copyrightYear: number;
-  isExplicit: boolean;
-  artworkUrl: string;
-  tracks: ReleaseTrackForm[];
-}
 
 export default function ArtistReleasesPage() {
   const [releases, setReleases] = useState<any[]>([]);
@@ -62,7 +43,7 @@ export default function ArtistReleasesPage() {
   const showSuccess = searchParams.get("success");
 
   // Edit release state
-  const [editingRelease, setEditingRelease] = useState<EditableReleaseState | null>(null);
+  const [editingRelease, setEditingRelease] = useState<EditableReleaseFormState | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
   const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
   const [editError, setEditError] = useState("");
@@ -70,39 +51,17 @@ export default function ArtistReleasesPage() {
 
   const handleEditClick = (rel: any) => {
     if (!rel.allowEdit) return;
-    const initialTracks: ReleaseTrackForm[] =
-      Array.isArray(rel.tracks) && rel.tracks.length > 0
-        ? rel.tracks.map((t: any, idx: number) => ({
-            id: t.id,
-            trackNumber: t.trackNumber || idx + 1,
-            title: t.title || rel.title || "",
-            featuredArtists: t.featuredArtists || "",
-            lyricist: t.lyricist || "",
-            composer: t.composer || "",
-            producer: t.producer || "",
-            mixer: t.mixer || "",
-            master: t.master || "",
-            audioFileUrl: t.audioFileUrl || "",
-            duration: typeof t.duration === "number" ? t.duration : 0,
-            fileName: "",
-          }))
-        : [createEmptyTrack(1, rel.title || "")];
-
     setEditError("");
-    setEditingRelease({
-      id: rel.id,
-      title: rel.title || "",
-      type: rel.type || "Single",
-      albumTitle: rel.albumTitle || "",
-      genre: rel.genre || "",
-      subGenre: rel.subGenre || "",
-      language: rel.language || "",
-      releaseDate: rel.releaseDate ? new Date(rel.releaseDate).toISOString().split("T")[0] : "",
-      copyrightHolder: rel.copyrightHolder || "",
-      copyrightYear: rel.copyrightYear || new Date().getFullYear(),
-      isExplicit: rel.isExplicit || false,
-      artworkUrl: rel.coverArtUrl || "",
-      tracks: initialTracks,
+    setEditingRelease(createEditableReleaseState(rel));
+  };
+
+  const setEditTracks = (updater: SetStateAction<ReleaseTrackForm[]>) => {
+    setEditingRelease((prev) => {
+      if (!prev) return null;
+      return {
+        ...prev,
+        tracks: typeof updater === "function" ? updater(prev.tracks) : updater,
+      };
     });
   };
 
@@ -126,81 +85,6 @@ export default function ArtistReleasesPage() {
     }
   };
 
-  const handleTrackWavUpload = async (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const validationError = validateWavFile(file);
-    if (validationError) {
-      setEditError(validationError);
-      e.target.value = "";
-      return;
-    }
-
-    setEditError("");
-    setUploadingTarget(`track-${index}`);
-    try {
-      const [duration, url] = await Promise.all([
-        extractAudioDuration(file),
-        uploadFile(file, "releases", "audio"),
-      ]);
-      setEditingRelease((prev) => {
-        if (!prev) return null;
-        return {
-          ...prev,
-          tracks: prev.tracks.map((track, i) =>
-            i === index
-              ? {
-                  ...track,
-                  audioFileUrl: url,
-                  duration,
-                  fileName: `${file.name} (${formatFileSizeMb(file.size)})`,
-                }
-              : track
-          ),
-        };
-      });
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Upload error";
-      setEditError(`Audio upload failed: ${message}`);
-    } finally {
-      setUploadingTarget(null);
-      e.target.value = "";
-    }
-  };
-
-  const updateEditTrack = (index: number, field: keyof ReleaseTrackForm, value: string | number) => {
-    setEditingRelease((prev) => {
-      if (!prev) return null;
-      return {
-        ...prev,
-        tracks: prev.tracks.map((t, i) => (i === index ? { ...t, [field]: value } : t)),
-      };
-    });
-  };
-
-  const addEditTrack = () => {
-    setEditingRelease((prev) => {
-      if (!prev) return null;
-      return {
-        ...prev,
-        tracks: [...prev.tracks, createEmptyTrack(prev.tracks.length + 1)],
-      };
-    });
-  };
-
-  const removeEditTrack = (index: number) => {
-    setEditingRelease((prev) => {
-      if (!prev || prev.tracks.length <= 1) return prev;
-      return {
-        ...prev,
-        tracks: prev.tracks
-          .filter((_, i) => i !== index)
-          .map((t, idx) => ({ ...t, trackNumber: idx + 1 })),
-      };
-    });
-  };
-
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingRelease) return;
@@ -213,25 +97,14 @@ export default function ArtistReleasesPage() {
     }
 
     const isMultiTrack = editingRelease.type === "Album" || editingRelease.type === "EP";
-    for (let i = 0; i < editingRelease.tracks.length; i++) {
-      const track = editingRelease.tracks[i];
-      const prefix = isMultiTrack ? `Track ${i + 1}: ` : "";
-      if (!track.featuredArtists.trim()) {
-        setEditError(`${prefix}Artist Name(s) are required.`);
-        return;
-      }
-      if (!track.lyricist.trim()) {
-        setEditError(`${prefix}Writer / Lyricist credit is required.`);
-        return;
-      }
-      if (!track.producer.trim()) {
-        setEditError(`${prefix}Music Producer credit is required.`);
-        return;
-      }
-      if (!track.audioFileUrl || !track.audioFileUrl.split("?")[0].toLowerCase().endsWith(".wav")) {
-        setEditError(`${prefix}Please upload a valid .wav audio file (max 50MB).`);
-        return;
-      }
+    const trackValidationError = validateTrackFormList(
+      editingRelease.tracks,
+      isMultiTrack,
+      editingRelease.title
+    );
+    if (trackValidationError) {
+      setEditError(trackValidationError);
+      return;
     }
 
     setIsUpdating(true);
@@ -239,6 +112,8 @@ export default function ArtistReleasesPage() {
       const payload = {
         ...editingRelease,
         albumTitle: editingRelease.type === "Album" ? editingRelease.albumTitle.trim() : null,
+        copyrightHolder: editingRelease.copyrightHolder.trim(),
+        pLine: editingRelease.pLine.trim(),
         tracks: editingRelease.tracks.map((track, idx) => ({
           id: track.id,
           trackNumber: idx + 1,
@@ -517,18 +392,21 @@ export default function ArtistReleasesPage() {
                                       title: rel.title,
                                       albumTitle: rel.albumTitle,
                                       spotifyUrl: rel.spotifyUrl,
-                                      smartlinkSlug: rel.smartlinkSlug,
+                                      appleMusicUrl: rel.appleMusicUrl,
+                                      ytMusicUrl: rel.ytMusicUrl,
+                                      jioSaavnUrl: rel.jioSaavnUrl,
+                                      smartlinkUrl: rel.smartlinkUrl,
                                     })
                                   }
                                   className="px-3.5 py-2 rounded-xl bg-green-500/15 text-green-300 border border-green-500/30 text-xs font-bold hover:bg-green-500 hover:text-black transition-all inline-flex items-center gap-1.5"
                                 >
                                   <Link2 className="w-3.5 h-3.5" />
-                                  {rel.smartlinkSlug ? "View Smartlink" : "Create Smartlink"}
+                                  {rel.smartlinkUrl ? "Smartlink Ready" : "Create Smartlink"}
                                 </button>
                               )}
 
                               <Link
-                                href={rel.smartlinkSlug ? `/smartlink/${rel.smartlinkSlug}` : `/releases/${rel.slug || rel.id}`}
+                                href={rel.smartlinkUrl || rel.spotifyUrl || `/releases/${rel.slug || rel.id}`}
                                 target="_blank"
                                 className="p-2.5 rounded-xl bg-white/5 text-white/40 border border-white/5 hover:text-white hover:bg-white/10 transition-all"
                               >
@@ -699,7 +577,7 @@ export default function ArtistReleasesPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]/50">
-                    Copyright Holder
+                    © Line Name (Copyright Holder)
                   </label>
                   <input
                     type="text"
@@ -711,6 +589,23 @@ export default function ArtistReleasesPage() {
                     }
                   />
                 </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]/50">
+                    ℗ Line Name (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Sound recording owner"
+                    className="w-full bg-[var(--background)] border border-[var(--glass-border)] rounded-xl py-3 px-4 text-[var(--foreground)] text-xs outline-none focus:border-primary/40 focus:ring-0"
+                    value={editingRelease.pLine}
+                    onChange={(e) =>
+                      setEditingRelease({ ...editingRelease, pLine: e.target.value })
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
                 <div className="space-y-1">
                   <label className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]/50">
                     Copyright Year
@@ -728,24 +623,24 @@ export default function ArtistReleasesPage() {
                     }
                   />
                 </div>
-              </div>
 
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id="edit-explicit"
-                  className="rounded bg-[var(--background)] border-[var(--glass-border)] text-primary focus:ring-0 w-4 h-4 cursor-pointer"
-                  checked={editingRelease.isExplicit}
-                  onChange={(e) =>
-                    setEditingRelease({ ...editingRelease, isExplicit: e.target.checked })
-                  }
-                />
-                <label
-                  htmlFor="edit-explicit"
-                  className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]/50 cursor-pointer"
-                >
-                  Explicit Content
-                </label>
+                <div className="flex items-center gap-2 pt-4">
+                  <input
+                    type="checkbox"
+                    id="edit-explicit"
+                    className="rounded bg-[var(--background)] border-[var(--glass-border)] text-primary focus:ring-0 w-4 h-4 cursor-pointer"
+                    checked={editingRelease.isExplicit}
+                    onChange={(e) =>
+                      setEditingRelease({ ...editingRelease, isExplicit: e.target.checked })
+                    }
+                  />
+                  <label
+                    htmlFor="edit-explicit"
+                    className="text-[10px] font-black uppercase tracking-widest text-[var(--foreground)]/50 cursor-pointer"
+                  >
+                    Explicit Content
+                  </label>
+                </div>
               </div>
 
               {/* Cover Art */}
@@ -809,179 +704,17 @@ export default function ArtistReleasesPage() {
               </div>
 
               {/* Tracks, Credits & .wav Upload */}
-              <div className="space-y-4 pt-2 border-t border-[var(--glass-border)]">
-                <div className="flex items-center justify-between">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-primary">
-                    Tracks, Artist Credits & .wav Audio (Max 50MB)
-                  </label>
-                  {isMultiTrackEdit && (
-                    <button
-                      type="button"
-                      onClick={addEditTrack}
-                      className="px-3 py-1.5 rounded-lg bg-primary/15 text-primary text-[10px] font-black uppercase tracking-widest hover:bg-primary hover:text-black transition-all flex items-center gap-1"
-                    >
-                      <Plus className="w-3.5 h-3.5" /> Add Track
-                    </button>
-                  )}
-                </div>
-
-                <div className="space-y-4">
-                  {editingRelease.tracks.map((track, idx) => (
-                    <div
-                      key={`edit-track-${track.id || idx}`}
-                      className="p-4 rounded-2xl bg-[var(--background)] border border-[var(--glass-border)] space-y-3"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-black text-[var(--foreground)]">
-                          {isMultiTrackEdit ? `Track ${idx + 1}` : editingRelease.title || "Main Track"}
-                        </span>
-                        {isMultiTrackEdit && editingRelease.tracks.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => removeEditTrack(idx)}
-                            className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition-all"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
-
-                      {isMultiTrackEdit && (
-                        <div className="space-y-1">
-                          <label className="text-[9px] font-bold text-[var(--foreground)]/50">
-                            Track Title *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            className="w-full bg-[var(--card-bg)] border border-[var(--glass-border)] rounded-xl py-2 px-3 text-[var(--foreground)] text-xs outline-none focus:border-primary/40"
-                            value={track.title}
-                            onChange={(e) => updateEditTrack(idx, "title", e.target.value)}
-                          />
-                        </div>
-                      )}
-
-                      <div className="space-y-1">
-                        <label className="text-[9px] font-bold text-[var(--foreground)]/50">
-                          Artist Name(s) *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="Primary / Featured Artists"
-                          className="w-full bg-[var(--card-bg)] border border-[var(--glass-border)] rounded-xl py-2 px-3 text-[var(--foreground)] text-xs outline-none focus:border-primary/40"
-                          value={track.featuredArtists}
-                          onChange={(e) => updateEditTrack(idx, "featuredArtists", e.target.value)}
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="space-y-1">
-                          <label className="text-[9px] font-bold text-[var(--foreground)]/50">
-                            Writer / Lyricist *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            className="w-full bg-[var(--card-bg)] border border-[var(--glass-border)] rounded-xl py-2 px-3 text-[var(--foreground)] text-xs outline-none focus:border-primary/40"
-                            value={track.lyricist}
-                            onChange={(e) => updateEditTrack(idx, "lyricist", e.target.value)}
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="text-[9px] font-bold text-[var(--foreground)]/50">
-                            Music Producer *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            className="w-full bg-[var(--card-bg)] border border-[var(--glass-border)] rounded-xl py-2 px-3 text-[var(--foreground)] text-xs outline-none focus:border-primary/40"
-                            value={track.producer}
-                            onChange={(e) => updateEditTrack(idx, "producer", e.target.value)}
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="text-[9px] font-bold text-[var(--foreground)]/50">
-                            Composer (Optional)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full bg-[var(--card-bg)] border border-[var(--glass-border)] rounded-xl py-2 px-3 text-[var(--foreground)] text-xs outline-none focus:border-primary/40"
-                            value={track.composer}
-                            onChange={(e) => updateEditTrack(idx, "composer", e.target.value)}
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="text-[9px] font-bold text-[var(--foreground)]/50">
-                            Mixing Engineer (Optional)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full bg-[var(--card-bg)] border border-[var(--glass-border)] rounded-xl py-2 px-3 text-[var(--foreground)] text-xs outline-none focus:border-primary/40"
-                            value={track.mixer}
-                            onChange={(e) => updateEditTrack(idx, "mixer", e.target.value)}
-                          />
-                        </div>
-                        <div className="sm:col-span-2 space-y-1">
-                          <label className="text-[9px] font-bold text-[var(--foreground)]/50">
-                            Mastering Engineer (Optional)
-                          </label>
-                          <input
-                            type="text"
-                            className="w-full bg-[var(--card-bg)] border border-[var(--glass-border)] rounded-xl py-2 px-3 text-[var(--foreground)] text-xs outline-none focus:border-primary/40"
-                            value={track.master}
-                            onChange={(e) => updateEditTrack(idx, "master", e.target.value)}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-2 pt-1">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[9px] font-black uppercase tracking-widest text-primary">
-                            Master Audio (.wav, Max 50MB) *
-                          </span>
-                          {track.duration > 0 && (
-                            <span className="text-[10px] font-mono text-[var(--foreground)]/50">
-                              {formatDuration(track.duration)}
-                            </span>
-                          )}
-                        </div>
-                        <input
-                          type="file"
-                          id={`edit-wav-${idx}`}
-                          className="hidden"
-                          accept=".wav,audio/wav,audio/x-wav"
-                          onChange={(e) => handleTrackWavUpload(e, idx)}
-                          disabled={!!uploadingTarget}
-                        />
-                        <label
-                          htmlFor={`edit-wav-${idx}`}
-                          className="flex items-center justify-between gap-3 p-3 rounded-xl border border-dashed border-[var(--glass-border)] hover:border-primary/50 cursor-pointer transition-all"
-                        >
-                          <div className="flex items-center gap-2 text-xs text-[var(--foreground)]/80">
-                            {uploadingTarget === `track-${idx}` ? (
-                              <Loader2 className="w-4 h-4 text-primary animate-spin" />
-                            ) : (
-                              <FileAudio className="w-4 h-4 text-primary" />
-                            )}
-                            <span>
-                              {uploadingTarget === `track-${idx}`
-                                ? "Uploading .wav..."
-                                : track.fileName ||
-                                  (track.audioFileUrl ? "WAV Audio Ready (Replace)" : "Upload .wav File")}
-                            </span>
-                          </div>
-                          <span className="text-[10px] font-black uppercase text-primary">Browse</span>
-                        </label>
-                        {track.audioFileUrl &&
-                          track.audioFileUrl.split("?")[0].toLowerCase().endsWith(".wav") && (
-                            <audio controls src={track.audioFileUrl} className="w-full h-9" />
-                          )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <TrackCreditsAudioSection
+                tracks={editingRelease.tracks}
+                releaseTitle={editingRelease.title}
+                isMultiTrack={Boolean(isMultiTrackEdit)}
+                uploadingField={uploadingTarget}
+                onTracksChange={setEditTracks}
+                onUploadingChange={setUploadingTarget}
+                onError={setEditError}
+                variant="modal"
+                idPrefix="artist-edit"
+              />
 
               <div className="pt-4 flex gap-4">
                 <button
@@ -1008,11 +741,11 @@ export default function ArtistReleasesPage() {
         <CreateSmartlinkModal
           release={smartlinkTarget}
           onClose={() => setSmartlinkTarget(null)}
-          onCreated={(releaseId, smartlinkSlug) => {
+          onSaved={(releaseId, smartlinkUrl) => {
             setReleases((prev) =>
-              prev.map((r) => (r.id === releaseId ? { ...r, smartlinkSlug } : r))
+              prev.map((r) => (r.id === releaseId ? { ...r, smartlinkUrl } : r))
             );
-            setSmartlinkTarget((prev) => (prev ? { ...prev, smartlinkSlug } : null));
+            setSmartlinkTarget((prev) => (prev ? { ...prev, smartlinkUrl } : null));
           }}
         />
       )}

@@ -11,12 +11,9 @@ import {
   Upload,
   Calendar,
   Users,
-  Plus,
-  Trash2,
   AlertCircle,
   Loader2,
   Check,
-  FileAudio,
 } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
@@ -24,13 +21,12 @@ import { useRouter } from "next/navigation";
 import { uploadFile } from "@/lib/supabase";
 import {
   createEmptyTrack,
-  extractAudioDuration,
   formatDuration,
-  formatFileSizeMb,
   MAX_ARTWORK_FILE_SIZE_BYTES,
   ReleaseTrackForm,
-  validateWavFile,
+  validateTrackFormList,
 } from "@/lib/release-form";
+import TrackCreditsAudioSection from "@/components/releases/TrackCreditsAudioSection";
 
 const steps = [
   { id: 1, name: "Metadata", icon: <Disc className="w-5 h-5" /> },
@@ -49,6 +45,9 @@ export default function NewReleasePage() {
     subGenre: "",
     language: "",
     releaseDate: "",
+    copyrightHolder: "",
+    pLine: "",
+    copyrightYear: new Date().getFullYear(),
     isExplicit: false,
     artworkUrl: "",
   });
@@ -124,35 +123,10 @@ export default function NewReleasePage() {
     }
 
     if (currentStep === 2) {
-      if (tracks.length === 0) {
-        setError("At least one track is required.");
+      const trackError = validateTrackFormList(tracks, isMultiTrackType, formData.title);
+      if (trackError) {
+        setError(trackError);
         return;
-      }
-      for (let i = 0; i < tracks.length; i++) {
-        const track = tracks[i];
-        const trackLabel = isMultiTrackType ? `Track ${i + 1}` : "Track";
-        const resolvedTitle = isMultiTrackType ? track.title.trim() : formData.title.trim();
-
-        if (!resolvedTitle) {
-          setError(`${trackLabel}: Track Title is required.`);
-          return;
-        }
-        if (!track.featuredArtists.trim()) {
-          setError(`${trackLabel}: Please enter the Artist Name(s).`);
-          return;
-        }
-        if (!track.lyricist.trim()) {
-          setError(`${trackLabel}: Writer / Lyricist credit is required.`);
-          return;
-        }
-        if (!track.producer.trim()) {
-          setError(`${trackLabel}: Music Producer credit is required.`);
-          return;
-        }
-        if (!track.audioFileUrl) {
-          setError(`${trackLabel}: Please upload the master audio in .wav format (max 50MB).`);
-          return;
-        }
       }
     }
 
@@ -188,48 +162,6 @@ export default function NewReleasePage() {
     }
   };
 
-  const handleWavUpload = async (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const validationError = validateWavFile(file);
-    if (validationError) {
-      setError(validationError);
-      e.target.value = "";
-      return;
-    }
-
-    const uploadId = `track-${index}`;
-    setUploadingField(uploadId);
-    setError("");
-
-    try {
-      const [duration, url] = await Promise.all([
-        extractAudioDuration(file),
-        uploadFile(file, "releases", "audio"),
-      ]);
-
-      setTracks((prev) =>
-        prev.map((track, i) =>
-          i === index
-            ? {
-                ...track,
-                audioFileUrl: url,
-                duration,
-                fileName: `${file.name} (${formatFileSizeMb(file.size)})`,
-              }
-            : track
-        )
-      );
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Upload error";
-      setError(`Audio upload failed: ${message}`);
-    } finally {
-      setUploadingField(null);
-      e.target.value = "";
-    }
-  };
-
   const handleSubmit = async () => {
     setError("");
     setIsSubmitting(true);
@@ -238,6 +170,8 @@ export default function NewReleasePage() {
       const payload = {
         ...formData,
         albumTitle: formData.type === "Album" ? formData.albumTitle.trim() : null,
+        copyrightHolder: formData.copyrightHolder.trim(),
+        pLine: formData.pLine.trim(),
         tracks: tracks.map((track, index) => ({
           trackNumber: index + 1,
           title: isMultiTrackType ? track.title.trim() : formData.title.trim(),
@@ -435,6 +369,32 @@ export default function NewReleasePage() {
                     </div>
                   </div>
 
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-white/30">
+                      © Line Name (Optional — defaults to stage name)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Artist / Rights Owner Name"
+                      className="w-full bg-black/40 border border-white/10 rounded-2xl py-4 px-6 text-white text-sm focus:border-primary/50 outline-none placeholder:text-white/10"
+                      value={formData.copyrightHolder}
+                      onChange={(e) => updateFormData("copyrightHolder", e.target.value)}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-white/30">
+                      ℗ Line Name (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Sound Recording Rights Owner"
+                      className="w-full bg-black/40 border border-white/10 rounded-2xl py-4 px-6 text-white text-sm focus:border-primary/50 outline-none placeholder:text-white/10"
+                      value={formData.pLine}
+                      onChange={(e) => updateFormData("pLine", e.target.value)}
+                    />
+                  </div>
+
                   <div className="md:col-span-2 flex items-center gap-3 pt-2">
                     <input
                       id="explicit-toggle"
@@ -453,224 +413,17 @@ export default function NewReleasePage() {
 
             {/* Step 2: Artists, Credits & .wav Audio */}
             {currentStep === 2 && (
-              <div className="space-y-8">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="space-y-2">
-                    <h2 className="text-2xl font-black text-white italic">
-                      Artists, Credits & Audio
-                    </h2>
-                    <p className="text-white/40 text-sm font-sans underline decoration-primary/30 underline-offset-4">
-                      Add artist names, songwriter/producer credits, and upload master audio in .wav format (max 50MB).
-                    </p>
-                  </div>
-
-                  {isMultiTrackType && (
-                    <button
-                      type="button"
-                      onClick={addTrack}
-                      className="px-5 py-3 rounded-xl bg-primary/15 border border-primary/40 text-primary font-black text-xs uppercase tracking-widest hover:bg-primary hover:text-black transition-all flex items-center gap-2 self-start"
-                    >
-                      <Plus className="w-4 h-4" /> Add Track
-                    </button>
-                  )}
-                </div>
-
-                <div className="space-y-6">
-                  {tracks.map((track, index) => (
-                    <div
-                      key={`track-${index}`}
-                      className="p-6 md:p-8 rounded-3xl bg-black/30 border border-white/10 space-y-6"
-                    >
-                      <div className="flex items-center justify-between border-b border-white/5 pb-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-primary/20 text-primary flex items-center justify-center font-black text-xs">
-                            {index + 1}
-                          </div>
-                          <h3 className="text-base font-black text-white">
-                            {isMultiTrackType
-                              ? `Track ${index + 1}`
-                              : formData.title || "Main Track"}
-                          </h3>
-                        </div>
-
-                        {isMultiTrackType && tracks.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => removeTrack(index)}
-                            className="p-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition-all"
-                            title="Remove Track"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        {isMultiTrackType && (
-                          <div className="md:col-span-2 space-y-2">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-white/40">
-                              Track Title *
-                            </label>
-                            <input
-                              type="text"
-                              placeholder={`e.g. Track ${index + 1} Title`}
-                              className="w-full bg-black/40 border border-white/10 rounded-xl py-3.5 px-4 text-white text-sm focus:border-primary/50 outline-none placeholder:text-white/15"
-                              value={track.title}
-                              onChange={(e) => updateTrack(index, "title", e.target.value)}
-                            />
-                          </div>
-                        )}
-
-                        <div className="md:col-span-2 space-y-2">
-                          <label className="text-[10px] font-black uppercase tracking-widest text-white/40">
-                            Artist Name(s) *
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="e.g. Primary Artist, Featured Artist"
-                            className="w-full bg-black/40 border border-white/10 rounded-xl py-3.5 px-4 text-white text-sm focus:border-primary/50 outline-none placeholder:text-white/15"
-                            value={track.featuredArtists}
-                            onChange={(e) => updateTrack(index, "featuredArtists", e.target.value)}
-                          />
-                        </div>
-
-                        <div className="space-y-2">
-                          <label className="text-[10px] font-black uppercase tracking-widest text-white/40">
-                            Writer / Lyricist *
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="Songwriter / Lyricist full name"
-                            className="w-full bg-black/40 border border-white/10 rounded-xl py-3.5 px-4 text-white text-sm focus:border-primary/50 outline-none placeholder:text-white/15"
-                            value={track.lyricist}
-                            onChange={(e) => updateTrack(index, "lyricist", e.target.value)}
-                          />
-                        </div>
-
-                        <div className="space-y-2">
-                          <label className="text-[10px] font-black uppercase tracking-widest text-white/40">
-                            Music Producer *
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="Music producer full name"
-                            className="w-full bg-black/40 border border-white/10 rounded-xl py-3.5 px-4 text-white text-sm focus:border-primary/50 outline-none placeholder:text-white/15"
-                            value={track.producer}
-                            onChange={(e) => updateTrack(index, "producer", e.target.value)}
-                          />
-                        </div>
-
-                        <div className="space-y-2">
-                          <label className="text-[10px] font-black uppercase tracking-widest text-white/40">
-                            Composer (Optional)
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="Music composer name"
-                            className="w-full bg-black/40 border border-white/10 rounded-xl py-3.5 px-4 text-white text-sm focus:border-primary/50 outline-none placeholder:text-white/15"
-                            value={track.composer}
-                            onChange={(e) => updateTrack(index, "composer", e.target.value)}
-                          />
-                        </div>
-
-                        <div className="space-y-2">
-                          <label className="text-[10px] font-black uppercase tracking-widest text-white/40">
-                            Mixing Engineer (Optional)
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="Mixing engineer name"
-                            className="w-full bg-black/40 border border-white/10 rounded-xl py-3.5 px-4 text-white text-sm focus:border-primary/50 outline-none placeholder:text-white/15"
-                            value={track.mixer}
-                            onChange={(e) => updateTrack(index, "mixer", e.target.value)}
-                          />
-                        </div>
-
-                        <div className="md:col-span-2 space-y-2">
-                          <label className="text-[10px] font-black uppercase tracking-widest text-white/40">
-                            Mastering Engineer (Optional)
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="Mastering engineer name"
-                            className="w-full bg-black/40 border border-white/10 rounded-xl py-3.5 px-4 text-white text-sm focus:border-primary/50 outline-none placeholder:text-white/15"
-                            value={track.master}
-                            onChange={(e) => updateTrack(index, "master", e.target.value)}
-                          />
-                        </div>
-
-                        {/* .wav Audio Upload */}
-                        <div className="md:col-span-2 space-y-3 pt-2">
-                          <div className="flex items-center justify-between">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-primary">
-                              Master Audio Upload (.wav only, max 50MB) *
-                            </label>
-                            {track.duration > 0 && (
-                              <span className="text-[10px] font-bold text-white/50">
-                                Duration: {formatDuration(track.duration)}
-                              </span>
-                            )}
-                          </div>
-
-                          <input
-                            type="file"
-                            id={`wav-upload-${index}`}
-                            className="hidden"
-                            accept=".wav,audio/wav,audio/x-wav"
-                            onChange={(e) => handleWavUpload(e, index)}
-                            disabled={!!uploadingField}
-                          />
-
-                          <label
-                            htmlFor={`wav-upload-${index}`}
-                            className={`flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl border-2 border-dashed cursor-pointer transition-all ${
-                              track.audioFileUrl
-                                ? "border-green-500/40 bg-green-500/5"
-                                : "border-white/10 hover:border-primary/40 bg-black/30"
-                            }`}
-                          >
-                            <div className="flex items-center gap-4">
-                              <div className="w-11 h-11 rounded-xl bg-white/5 flex items-center justify-center">
-                                {uploadingField === `track-${index}` ? (
-                                  <Loader2 className="w-5 h-5 text-primary animate-spin" />
-                                ) : track.audioFileUrl ? (
-                                  <Check className="w-5 h-5 text-green-500" />
-                                ) : (
-                                  <FileAudio className="w-5 h-5 text-primary" />
-                                )}
-                              </div>
-                              <div>
-                                <p className="text-xs font-black text-white uppercase tracking-wider">
-                                  {uploadingField === `track-${index}`
-                                    ? "Uploading .wav Audio..."
-                                    : track.audioFileUrl
-                                    ? track.fileName || "WAV Audio Uploaded"
-                                    : "Select .wav Audio File"}
-                                </p>
-                                <p className="text-[11px] text-white/40 mt-0.5">
-                                  Uncompressed WAV format only — maximum 50MB per track
-                                </p>
-                              </div>
-                            </div>
-
-                            <span className="px-4 py-2 rounded-xl bg-white/10 text-white text-[10px] font-black uppercase tracking-widest">
-                              {track.audioFileUrl ? "Replace WAV" : "Browse WAV"}
-                            </span>
-                          </label>
-
-                          {track.audioFileUrl && (
-                            <audio
-                              controls
-                              src={track.audioFileUrl}
-                              className="w-full h-10 mt-2 rounded-lg"
-                            />
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <TrackCreditsAudioSection
+                tracks={tracks}
+                releaseTitle={formData.title}
+                isMultiTrack={isMultiTrackType}
+                uploadingField={uploadingField}
+                onTracksChange={setTracks}
+                onUploadingChange={setUploadingField}
+                onError={setError}
+                variant="wizard"
+                idPrefix="artist-create"
+              />
             )}
 
             {/* Step 3: Artwork */}
@@ -805,6 +558,26 @@ export default function NewReleasePage() {
                           </p>
                           <p className="font-bold mt-1">{formData.isExplicit ? "Yes" : "Clean"}</p>
                         </div>
+                        {formData.copyrightHolder && (
+                          <div>
+                            <p className="text-[10px] font-black uppercase tracking-widest text-white/20">
+                              © Line
+                            </p>
+                            <p className="font-bold mt-1">
+                              © {formData.copyrightYear} {formData.copyrightHolder}
+                            </p>
+                          </div>
+                        )}
+                        {formData.pLine && (
+                          <div>
+                            <p className="text-[10px] font-black uppercase tracking-widest text-white/20">
+                              ℗ Line
+                            </p>
+                            <p className="font-bold mt-1">
+                              ℗ {formData.copyrightYear} {formData.pLine}
+                            </p>
+                          </div>
+                        )}
                       </div>
                       {formData.artworkUrl && (
                         <div>
