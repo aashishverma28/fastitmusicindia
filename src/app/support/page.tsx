@@ -2,21 +2,8 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { 
-  Mail, 
-  MessageSquare, 
-  Headphones, 
-  Send, 
-  Clock, 
-  HelpCircle,
-  FileText,
-  CreditCard,
-  Music2,
-  ChevronDown,
-  ExternalLink,
-  CheckCircle2,
-  AlertCircle
-} from "lucide-react";
+import { Send, ChevronDown, ExternalLink, AlertCircle } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 const faqs = [
   {
@@ -63,17 +50,17 @@ export default function SupportPage() {
     {
       title: "Distribution Help",
       description: "Release submissions, platform delivery, and metadata updates.",
-      icon: <Music2 className="w-6 h-6 text-primary" />,
+      icon: <RealIcon name="music" size={30} />,
     },
     {
       title: "Account & Payments",
       description: "Royalty payouts, account settings, and billing inquiries.",
-      icon: <CreditCard className="w-6 h-6 text-secondary" />,
+      icon: <RealIcon name="payout" size={30} />,
     },
     {
       title: "Legal & DMCA",
       description: "Copyright claims, content disputes, and takedown requests.",
-      icon: <FileText className="w-6 h-6 text-blue-400" />,
+      icon: <RealIcon name="file" size={30} />,
     },
   ];
 
@@ -120,7 +107,7 @@ export default function SupportPage() {
               href="mailto:support@fastitmusic.in" 
               className="inline-flex items-center gap-3 btn-gradient px-10 py-5 rounded-2xl font-black font-display text-lg hover:scale-[1.02] active:scale-[0.98] transition-all"
             >
-              <Mail className="w-6 h-6" />
+              <RealIcon name="mail" size={24} />
               support@fastitmusic.in
             </a>
           </motion.div>
@@ -244,7 +231,7 @@ export default function SupportPage() {
               >
                 {formStatus === "idle" && <><Send className="w-6 h-6" /> Submit Ticket</>}
                 {formStatus === "sending" && <><div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> Sending...</>}
-                {formStatus === "sent" && <><CheckCircle2 className="w-6 h-6" /> Ticket Submitted!</>}
+                {formStatus === "sent" && <><RealIcon name="check" size={22} /> Ticket Submitted!</>}
                 {formStatus === "error" && <><AlertCircle className="w-6 h-6" /> Try Again</>}
               </button>
             </form>
@@ -262,7 +249,7 @@ export default function SupportPage() {
           >
             <div className="space-y-4">
               <h2 className="text-3xl font-black font-display text-white flex items-center gap-3">
-                <HelpCircle className="w-8 h-8 text-secondary" />
+                <RealIcon name="support" size={32} />
                 Frequently Asked Questions
               </h2>
               <p className="text-white/40 text-sm font-sans">Quick answers to common questions.</p>
@@ -298,7 +285,7 @@ export default function SupportPage() {
             <div className="space-y-6">
               <div className="p-8 glass bg-primary/5 border border-primary/10 rounded-3xl">
                 <div className="flex gap-4">
-                  <Mail className="w-6 h-6 text-primary flex-shrink-0" />
+                  <RealIcon name="mail" size={28} />
                   <div className="space-y-2">
                     <p className="text-white font-bold">Email Us Directly</p>
                     <a href="mailto:support@fastitmusic.in" className="text-primary font-bold text-lg hover:underline">
@@ -311,12 +298,12 @@ export default function SupportPage() {
 
               <div className="p-8 glass bg-secondary/5 border border-secondary/10 rounded-3xl">
                 <div className="flex gap-4">
-                  <Clock className="w-6 h-6 text-secondary flex-shrink-0" />
+                  <RealIcon name="clock" size={28} />
                   <div className="space-y-2">
                     <p className="text-white font-bold">Support Hours</p>
                     <p className="text-white/50 text-sm font-sans">Monday — Saturday: 10:00 AM – 6:00 PM IST</p>
                     <p className="text-secondary text-[10px] font-black uppercase tracking-widest pt-2 flex items-center gap-2">
-                      <MessageSquare className="w-3 h-3" /> 24/7 support for urgent release issues
+                      <RealIcon name="headphones" size={16} /> 24/7 support for urgent release issues
                     </p>
                   </div>
                 </div>

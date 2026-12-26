@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Shield, Lock, Eye, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import Link from "next/link";
 
 export default function PrivacyPage() {
@@ -46,7 +47,7 @@ export default function PrivacyPage() {
         >
           <div className="space-y-4">
              <div className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center border border-white/10">
-                <Shield className="w-8 h-8 text-primary" />
+                <RealIcon name="shield" size={32} />
              </div>
              <h1 className="text-5xl font-black font-display text-white tracking-tighter">Privacy <span className="text-primary">Policy</span></h1>
              <p className="text-white/40 font-sans">Last updated: April 14, 2024</p>
@@ -63,7 +64,7 @@ export default function PrivacyPage() {
              ))}
              
              <div className="pt-10 border-t border-white/5 flex items-center gap-4">
-                <Lock className="w-5 h-5 text-primary" />
+                <RealIcon name="shield" size={20} className="shrink-0" />
                 <p className="text-white/40 text-sm font-sans">
                   Your privacy is our priority. We are committed to GDPR and Indian IT Act compliance.
                 </p>

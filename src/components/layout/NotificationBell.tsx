@@ -2,14 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { 
-  Bell, 
-  CheckCircle2, 
   XCircle, 
-  Info, 
-  AlertTriangle,
-  Clock,
+  Info,
   Circle
 } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function NotificationBell() {
@@ -51,9 +48,9 @@ export default function NotificationBell() {
 
   const getIcon = (type: string) => {
     switch (type) {
-      case "APPROVAL": return <CheckCircle2 className="w-4 h-4 text-green-400" />;
+      case "APPROVAL": return <RealIcon name="check" size={16} />;
       case "REJECTION": return <XCircle className="w-4 h-4 text-red-500" />;
-      case "PAYMENT": return <Clock className="w-4 h-4 text-primary" />;
+      case "PAYMENT": return <RealIcon name="clock" size={16} />;
       default: return <Info className="w-4 h-4 text-blue-400" />;
     }
   };
@@ -64,7 +61,7 @@ export default function NotificationBell() {
         onClick={() => setIsOpen(!isOpen)}
         className="relative p-2 hover:bg-white/5 rounded-xl transition-all"
       >
-        <Bell className="w-5 h-5 text-white/60" />
+        <RealIcon name="bell" size={20} />
         {unreadCount > 0 && (
           <span className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full border-2 border-[#070707] ring-1 ring-primary/40 animate-pulse"></span>
         )}
@@ -111,7 +108,9 @@ export default function NotificationBell() {
                    </div>
                  )) : (
                    <div className="p-12 text-center space-y-3">
-                      <Bell className="w-8 h-8 text-white/5 mx-auto" />
+                      <div className="mx-auto flex justify-center">
+                        <RealIcon name="bell" size={32} className="opacity-65" />
+                      </div>
                       <p className="text-[10px] font-black uppercase tracking-widest text-white/20">Transmission Log Empty</p>
                    </div>
                  )}

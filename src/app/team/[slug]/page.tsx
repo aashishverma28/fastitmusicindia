@@ -5,21 +5,10 @@ import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
 import { motion } from "framer-motion";
 import {
-  Instagram,
   ArrowLeft,
-  Music2,
-  Globe2,
-  Star,
-  Briefcase,
-  GraduationCap,
-  Award,
-  Heart,
-  Linkedin,
   ExternalLink,
-  Target,
-  Zap,
-  Users,
 } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 const teamData: Record<
   string,
@@ -66,25 +55,25 @@ const teamData: Record<
         title: "500+ Artists Empowered",
         description:
           "Built a platform that has onboarded and supported over 500 independent artists across India.",
-        icon: <Users className="w-6 h-6" />,
+        icon: <RealIcon name="users" size={24} />,
       },
       {
         title: "150+ Platform Integrations",
         description:
           "Delivered music to Spotify, Apple Music, JioSaavn, and 150+ other global platforms.",
-        icon: <Globe2 className="w-6 h-6" />,
+        icon: <RealIcon name="globe" size={24} />,
       },
       {
         title: "End-to-End Label Infrastructure",
         description:
           "Architected the entire technology stack powering Fastit Music India's distribution engine.",
-        icon: <Zap className="w-6 h-6" />,
+        icon: <RealIcon name="zap" size={24} />,
       },
       {
         title: "Community Builder",
         description:
           "Cultivated a vibrant creative community, connecting artists, producers, and industry professionals.",
-        icon: <Heart className="w-6 h-6" />,
+        icon: <RealIcon name="sparkles" size={24} />,
       },
     ],
     skills: [
@@ -132,25 +121,25 @@ const teamData: Record<
         title: "Brand Architect",
         description:
           "Built the Fastit Music India brand identity from the ground up — from logo to tone of voice.",
-        icon: <Star className="w-6 h-6" />,
+        icon: <RealIcon name="star" size={24} />,
       },
       {
         title: "Operational Excellence",
         description:
           "Established the processes and workflows that keep the label running smoothly at scale.",
-        icon: <Briefcase className="w-6 h-6" />,
+        icon: <RealIcon name="label" size={24} />,
       },
       {
         title: "Artist Development Programs",
         description:
           "Designed mentorship and development programs helping artists grow their careers holistically.",
-        icon: <Music2 className="w-6 h-6" />,
+        icon: <RealIcon name="music" size={24} />,
       },
       {
         title: "Strategic Partnerships",
         description:
           "Forged key industry partnerships expanding Fastit Music India's reach and influence.",
-        icon: <Target className="w-6 h-6" />,
+        icon: <RealIcon name="rocket" size={24} />,
       },
     ],
     skills: [
@@ -246,7 +235,7 @@ export default function TeamMemberPage() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 text-white px-4 py-2 rounded-full text-sm font-bold hover:bg-white/20 transition-colors"
                 >
-                  <Instagram className="w-4 h-4" />
+                  <RealIcon name="instagram" size={18} />
                   Instagram
                   <ExternalLink className="w-3 h-3 opacity-60" />
                 </a>
@@ -376,7 +365,7 @@ export default function TeamMemberPage() {
             className="space-y-6"
           >
             <h2 className="text-3xl font-black font-display text-white tracking-tighter flex items-center gap-3">
-              <GraduationCap className={`w-7 h-7 ${member.accentColor}`} />
+              <RealIcon name="sparkles" size={28} />
               Education
             </h2>
             <div className="space-y-4">
@@ -407,7 +396,7 @@ export default function TeamMemberPage() {
             className="space-y-6"
           >
             <h2 className="text-3xl font-black font-display text-white tracking-tighter flex items-center gap-3">
-              <Award className={`w-7 h-7 ${member.accentColor}`} />
+              <RealIcon name="trophy" size={28} />
               Fun Facts
             </h2>
             <div className="space-y-4">

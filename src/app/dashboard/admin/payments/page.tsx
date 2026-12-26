@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import PaymentStatusActions from "@/components/admin/PaymentStatusActions";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 export default async function AdminPaymentsPage() {
   const session = await getServerSession(authOptions);
@@ -44,7 +45,7 @@ export default async function AdminPaymentsPage() {
         <div className="flex gap-4">
            <div className="glass p-4 rounded-2xl border border-white/5 flex items-center gap-4">
               <div className="w-10 h-10 rounded-xl bg-yellow-500/10 flex items-center justify-center">
-                 <Clock className="w-5 h-5 text-yellow-500" />
+                 <RealIcon name="clock" size={20} />
               </div>
               <div>
                  <p className="text-[10px] font-black uppercase tracking-widest text-white/20">Pending Total</p>
@@ -53,7 +54,7 @@ export default async function AdminPaymentsPage() {
            </div>
            <div className="glass p-4 rounded-2xl border border-white/5 flex items-center gap-4">
               <div className="w-10 h-10 rounded-xl bg-green-400/10 flex items-center justify-center">
-                 <CheckCircle2 className="w-5 h-5 text-green-400" />
+                 <RealIcon name="check" size={20} />
               </div>
               <div>
                  <p className="text-[10px] font-black uppercase tracking-widest text-white/20">Total Disbursed</p>

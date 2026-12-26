@@ -4,7 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Image from "next/image";
 import ResetPasswordButton from "@/components/admin/ResetPasswordButton";
-import { Building2, Mail, Phone, MapPin, Globe, User } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 export default async function AdminLabelsPage() {
   const session = await getServerSession(authOptions);
@@ -30,7 +30,7 @@ export default async function AdminLabelsPage() {
           <p className="text-white/50 text-sm mt-1">Manage all approved label accounts</p>
         </div>
         <div className="bg-primary/10 text-primary px-4 py-2 rounded-lg border border-primary/20 flex items-center gap-2">
-          <Building2 className="w-4 h-4" />
+          <RealIcon name="label" size={16} />
           <span className="font-bold">{labels.length} Total Labels</span>
         </div>
       </div>
@@ -62,11 +62,11 @@ export default async function AdminLabelsPage() {
                   Contact: {label.contactPersonName} • <span className="text-primary/60 font-mono">{label.user.username || `@${label.user.email.split('@')[0]}`}</span>
                 </p>
                 <div className="flex flex-wrap gap-3 mt-2 text-xs text-white/40">
-                  <span className="flex items-center gap-1"><Mail className="w-3 h-3" /> {label.user.email}</span>
-                  <span className="flex items-center gap-1"><Phone className="w-3 h-3" /> {label.phone}</span>
-                  <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {label.city}, {label.state}</span>
+                  <span className="flex items-center gap-1"><RealIcon name="mail" size={12} /> {label.user.email}</span>
+                  <span className="flex items-center gap-1"><RealIcon name="phone" size={12} /> {label.phone}</span>
+                  <span className="flex items-center gap-1"><RealIcon name="pin" size={12} /> {label.city}, {label.state}</span>
                   {label.website && (
-                    <span className="flex items-center gap-1"><Globe className="w-3 h-3" /> {label.website}</span>
+                    <span className="flex items-center gap-1"><RealIcon name="globe" size={12} /> {label.website}</span>
                   )}
                 </div>
               </div>
@@ -84,7 +84,9 @@ export default async function AdminLabelsPage() {
 
         {labels.length === 0 && (
           <div className="text-center py-20 bg-white/5 rounded-xl border border-white/10">
-            <Building2 className="w-12 h-12 text-white/20 mx-auto mb-4" />
+            <div className="mx-auto mb-4 flex justify-center">
+              <RealIcon name="label" size={48} className="opacity-70" />
+            </div>
             <h3 className="text-white/60 font-bold">No labels found</h3>
             <p className="text-white/40 text-sm mt-1">Approved labels will appear here</p>
           </div>

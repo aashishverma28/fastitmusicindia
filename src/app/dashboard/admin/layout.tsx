@@ -4,21 +4,12 @@ import { useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { 
-  LayoutDashboard, 
-  FileCheck, 
-  Music, 
-  Users, 
-  CreditCard, 
-  Settings, 
   LogOut,
   Menu,
-  X,
-  Building2,
   Search,
-  Briefcase,
-  KeyRound,
-  Link2
+  X,
 } from "lucide-react";
+import { RealIcon, RealIconName } from "@/components/shared/RealIcon";
 import NotificationBell from "@/components/layout/NotificationBell";
 import { useState, useEffect } from "react";
 
@@ -50,17 +41,17 @@ export default function AdminDashboardLayout({
     redirect("/login");
   }
 
-  const menuItems = [
-    { name: "Overview",      href: "/dashboard/admin",             icon: LayoutDashboard },
-    { name: "Applications",  href: "/dashboard/admin/applications", icon: FileCheck },
-    { name: "Releases",      href: "/dashboard/admin/releases",     icon: Music },
-    { name: "Services",      href: "/dashboard/admin/services",     icon: Link2 },
-    { name: "Artists",       href: "/dashboard/admin/artists",      icon: Users },
-    { name: "Labels",        href: "/dashboard/admin/labels",       icon: Building2 },
-    { name: "Payments",      href: "/dashboard/admin/payments",     icon: CreditCard },
-    { name: "Staff Access",   href: "/dashboard/admin/staff",        icon: Settings },
-    { name: "Creator Access", href: "/dashboard/admin/creators",     icon: KeyRound },
-    { name: "Hiring / Jobs",  href: "/dashboard/admin/jobs",         icon: Briefcase },
+  const menuItems: { name: string; href: string; icon: RealIconName }[] = [
+    { name: "Overview",       href: "/dashboard/admin",              icon: "home" },
+    { name: "Applications",   href: "/dashboard/admin/applications", icon: "file" },
+    { name: "Releases",       href: "/dashboard/admin/releases",     icon: "music" },
+    { name: "Services",       href: "/dashboard/admin/services",     icon: "link" },
+    { name: "Artists",        href: "/dashboard/admin/artists",      icon: "users" },
+    { name: "Labels",         href: "/dashboard/admin/labels",       icon: "label" },
+    { name: "Payments",       href: "/dashboard/admin/payments",     icon: "payout" },
+    { name: "Staff Access",   href: "/dashboard/admin/staff",        icon: "settings" },
+    { name: "Creator Access", href: "/dashboard/admin/creators",     icon: "key" },
+    { name: "Hiring / Jobs",  href: "/dashboard/admin/jobs",         icon: "briefcase" },
   ];
 
   const handleLinkClick = () => {
@@ -98,7 +89,7 @@ export default function AdminDashboardLayout({
               onClick={handleLinkClick}
               className="flex items-center gap-3 p-3 rounded-xl hover:bg-foreground/5 transition-all group"
             >
-              <item.icon className="w-5 h-5 text-foreground/40 group-hover:text-primary transition-colors" />
+              <RealIcon name={item.icon} size={20} className="shrink-0 opacity-85 group-hover:opacity-100 transition-opacity" />
               {isSidebarOpen && <span className="font-bold text-sm text-foreground/60 group-hover:text-foreground">{item.name}</span>}
             </Link>
           ))}

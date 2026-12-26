@@ -5,7 +5,8 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Eye, EyeOff, Lock, Mail, AlertCircle, Activity, ShieldAlert } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, AlertCircle, Activity } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -86,7 +87,7 @@ export default function AdminLoginPage() {
             <div className="relative mb-5 group cursor-pointer">
               <div className="absolute inset-0 bg-[#f00a88]/30 rounded-full blur-md group-hover:bg-[#f00a88]/50 transition-all duration-300 scale-110 animate-pulse" />
               <div className="w-16 h-16 rounded-full border-2 border-white/80 flex items-center justify-center bg-black/60 relative z-10 group-hover:scale-105 transition-transform duration-300">
-                <ShieldAlert className="w-8 h-8 text-[#f00a88] group-hover:rotate-12 transition-transform duration-300" />
+                <RealIcon name="shield" size={34} className="group-hover:rotate-12 transition-transform duration-300" />
               </div>
             </div>
             

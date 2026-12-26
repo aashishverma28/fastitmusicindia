@@ -2,52 +2,38 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { 
-  Check, 
-  Crown, 
-  Music2, 
-  Building2, 
-  Zap, 
-  Globe2, 
-  BarChart3, 
-  Headphones, 
-  Shield, 
-  Star,
-  ArrowRight,
-  Sparkles,
-  BadgeCheck,
-  Infinity
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 export default function PricingPage() {
   const artistFeatures = [
-    { text: "Unlimited Releases", icon: <Infinity className="w-4 h-4" /> },
-    { text: "Distribution to 150+ Platforms", icon: <Globe2 className="w-4 h-4" /> },
-    { text: "Spotify, Apple Music, JioSaavn & More", icon: <Music2 className="w-4 h-4" /> },
-    { text: "Keep 100% of Your Rights & Masters", icon: <Shield className="w-4 h-4" /> },
-    { text: "Real-Time Analytics Dashboard", icon: <BarChart3 className="w-4 h-4" /> },
-    { text: "YouTube Content ID", icon: <BadgeCheck className="w-4 h-4" /> },
-    { text: "Release Scheduling", icon: <Zap className="w-4 h-4" /> },
-    { text: "Cover Art Assistance", icon: <Sparkles className="w-4 h-4" /> },
-    { text: "Metadata Management", icon: <Check className="w-4 h-4" /> },
-    { text: "24/7 Priority Support", icon: <Headphones className="w-4 h-4" /> },
-    { text: "ISRC & UPC Codes Included", icon: <Check className="w-4 h-4" /> },
-    { text: "Pre-Save Campaign Tools", icon: <Check className="w-4 h-4" /> },
+    { text: "Unlimited Releases", icon: <RealIcon name="disc" size={20} /> },
+    { text: "Distribution to 150+ Platforms", icon: <RealIcon name="globe" size={20} /> },
+    { text: "Spotify, Apple Music, JioSaavn & More", icon: <RealIcon name="music" size={20} /> },
+    { text: "Keep 100% of Your Rights & Masters", icon: <RealIcon name="shield" size={20} /> },
+    { text: "Real-Time Analytics Dashboard", icon: <RealIcon name="chart" size={20} /> },
+    { text: "YouTube Content ID", icon: <RealIcon name="youtube" size={20} /> },
+    { text: "Release Scheduling", icon: <RealIcon name="zap" size={20} /> },
+    { text: "Cover Art Assistance", icon: <RealIcon name="sparkles" size={20} /> },
+    { text: "Metadata Management", icon: <RealIcon name="check" size={20} /> },
+    { text: "24/7 Priority Support", icon: <RealIcon name="headphones" size={20} /> },
+    { text: "ISRC & UPC Codes Included", icon: <RealIcon name="check" size={20} /> },
+    { text: "Pre-Save Campaign Tools", icon: <RealIcon name="link" size={20} /> },
   ];
 
   const labelFeatures = [
-    { text: "Everything in Artist Plan", icon: <Star className="w-4 h-4" /> },
-    { text: "Unlimited Artist Roster", icon: <Infinity className="w-4 h-4" /> },
-    { text: "Bulk Release Management", icon: <Music2 className="w-4 h-4" /> },
-    { text: "Team Access & Permissions", icon: <Building2 className="w-4 h-4" /> },
-    { text: "Dedicated Label Dashboard", icon: <BarChart3 className="w-4 h-4" /> },
-    { text: "Advanced Royalty Splitting", icon: <Zap className="w-4 h-4" /> },
-    { text: "Playlist Pitching Assistance", icon: <Sparkles className="w-4 h-4" /> },
-    { text: "Custom Branding & Profiles", icon: <BadgeCheck className="w-4 h-4" /> },
-    { text: "Priority Catalog Migration", icon: <Globe2 className="w-4 h-4" /> },
-    { text: "Dedicated Account Manager", icon: <Headphones className="w-4 h-4" /> },
-    { text: "White-Label Reports", icon: <Check className="w-4 h-4" /> },
-    { text: "Marketing & PR Support", icon: <Check className="w-4 h-4" /> },
+    { text: "Everything in Artist Plan", icon: <RealIcon name="star" size={20} /> },
+    { text: "Unlimited Artist Roster", icon: <RealIcon name="users" size={20} /> },
+    { text: "Bulk Release Management", icon: <RealIcon name="music" size={20} /> },
+    { text: "Team Access & Permissions", icon: <RealIcon name="label" size={20} /> },
+    { text: "Dedicated Label Dashboard", icon: <RealIcon name="chart" size={20} /> },
+    { text: "Advanced Royalty Splitting", icon: <RealIcon name="payout" size={20} /> },
+    { text: "Playlist Pitching Assistance", icon: <RealIcon name="sparkles" size={20} /> },
+    { text: "Custom Branding & Profiles", icon: <RealIcon name="digital-branding" size={20} /> },
+    { text: "Priority Catalog Migration", icon: <RealIcon name="globe" size={20} /> },
+    { text: "Dedicated Account Manager", icon: <RealIcon name="headphones" size={20} /> },
+    { text: "White-Label Reports", icon: <RealIcon name="file" size={20} /> },
+    { text: "Marketing & PR Support", icon: <RealIcon name="distribution" size={20} /> },
   ];
 
   return (
@@ -122,11 +108,11 @@ export default function PricingPage() {
           <div className="relative p-6 rounded-3xl bg-gradient-to-r from-primary/10 via-secondary/10 to-primary/10 border border-white/10 text-center overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-secondary/5 animate-pulse"></div>
             <div className="relative flex items-center justify-center gap-4 flex-wrap">
-              <Crown className="w-8 h-8 text-secondary" />
+              <RealIcon name="crown" size={32} />
               <p className="text-white font-black font-display text-xl md:text-2xl">
                 No credit card. No trials. <span className="text-secondary">Free forever.</span>
               </p>
-              <Crown className="w-8 h-8 text-secondary" />
+              <RealIcon name="crown" size={32} />
             </div>
           </div>
         </motion.div>
@@ -145,7 +131,7 @@ export default function PricingPage() {
               {/* Plan Header */}
               <div className="flex items-center gap-4 mb-8">
                 <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center">
-                  <Music2 className="w-8 h-8 text-primary" />
+                  <RealIcon name="music" size={36} />
                 </div>
                 <div>
                   <h2 className="text-3xl font-black font-display text-white">Artist</h2>
@@ -160,7 +146,7 @@ export default function PricingPage() {
                   <span className="text-white/30 font-bold text-lg mb-2">/ forever</span>
                 </div>
                 <p className="text-primary font-bold text-sm mt-2 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4" /> All premium features included
+                  <RealIcon name="sparkles" size={18} /> All premium features included
                 </p>
               </div>
 
@@ -196,14 +182,14 @@ export default function PricingPage() {
           >
             {/* Popular Badge */}
             <div className="absolute top-6 right-6 px-4 py-1.5 bg-secondary text-black rounded-full font-black text-xs uppercase tracking-widest flex items-center gap-1.5 z-10">
-              <Star className="w-3 h-3 fill-current" /> Most Popular
+              <RealIcon name="star" size={14} /> Most Popular
             </div>
 
             <div className="p-6 sm:p-10 md:p-12">
               {/* Plan Header */}
               <div className="flex items-center gap-4 mb-8">
                 <div className="w-16 h-16 bg-secondary/10 rounded-2xl flex items-center justify-center">
-                  <Building2 className="w-8 h-8 text-secondary" />
+                  <RealIcon name="label" size={36} />
                 </div>
                 <div>
                   <h2 className="text-3xl font-black font-display text-white">Label</h2>
@@ -218,7 +204,7 @@ export default function PricingPage() {
                   <span className="text-white/30 font-bold text-lg mb-2">/ forever</span>
                 </div>
                 <p className="text-secondary font-bold text-sm mt-2 flex items-center gap-2">
-                  <Crown className="w-4 h-4" /> Everything included, zero cost
+                  <RealIcon name="crown" size={18} /> Everything included, zero cost
                 </p>
               </div>
 
@@ -263,9 +249,9 @@ export default function PricingPage() {
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
-              { title: "No Annual Fees", desc: "Zero subscription costs. Ever.", icon: <CreditCardOff /> },
-              { title: "No Per-Release Fee", desc: "Release unlimited music at no cost.", icon: <Music2 className="w-6 h-6" /> },
-              { title: "No Lock-In", desc: "Leave anytime with your full catalog.", icon: <Shield className="w-6 h-6" /> },
+              { title: "No Annual Fees", desc: "Zero subscription costs. Ever.", icon: <RealIcon name="payout" size={28} /> },
+              { title: "No Per-Release Fee", desc: "Release unlimited music at no cost.", icon: <RealIcon name="disc" size={28} /> },
+              { title: "No Lock-In", desc: "Leave anytime with your full catalog.", icon: <RealIcon name="shield" size={28} /> },
             ].map((item, i) => (
               <motion.div
                 key={i}

@@ -4,21 +4,10 @@ import { signOut, useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { 
-  LayoutDashboard, 
-  Building2, 
-  Music, 
-  Users, 
-  DollarSign, 
-  PlusCircle,
-  Settings, 
   LogOut,
   Menu,
-  ChevronRight,
-  TrendingUp,
-  Files,
-  Search,
-  Link2
 } from "lucide-react";
+import { RealIcon, RealIconName } from "@/components/shared/RealIcon";
 import NotificationBell from "@/components/layout/NotificationBell";
 import DashboardProfileMenu from "@/components/layout/DashboardProfileMenu";
 import { useState, useEffect } from "react";
@@ -61,13 +50,13 @@ export default function LabelDashboardLayout({
     redirect("/login");
   }
 
-  const menuItems = [
-    { name: "Executive Summary", href: "/dashboard/label", icon: LayoutDashboard },
-    { name: "Artist Roster", href: "/dashboard/label/roster", icon: Users },
-    { name: "Catalog", href: "/dashboard/label/catalog", icon: Music },
-    { name: "Services", href: "/dashboard/label/services", icon: Link2 },
-    { name: "Statements", href: "/dashboard/label/statements", icon: Files },
-    { name: "Royalties", href: "/dashboard/label/royalties", icon: DollarSign },
+  const menuItems: { name: string; href: string; icon: RealIconName }[] = [
+    { name: "Executive Summary", href: "/dashboard/label", icon: "home" },
+    { name: "Artist Roster", href: "/dashboard/label/roster", icon: "users" },
+    { name: "Catalog", href: "/dashboard/label/catalog", icon: "music" },
+    { name: "Services", href: "/dashboard/label/services", icon: "link" },
+    { name: "Statements", href: "/dashboard/label/statements", icon: "file" },
+    { name: "Royalties", href: "/dashboard/label/royalties", icon: "payout" },
   ];
 
   const handleLinkClick = () => {
@@ -105,7 +94,7 @@ export default function LabelDashboardLayout({
               onClick={handleLinkClick}
               className="flex items-center gap-3 p-3 rounded-xl hover:bg-foreground/5 transition-all group"
             >
-              <item.icon className="w-5 h-5 text-foreground/40 group-hover:text-secondary transition-colors" />
+              <RealIcon name={item.icon} size={20} className="shrink-0 opacity-85 group-hover:opacity-100 transition-opacity" />
               {isSidebarOpen && <span className="font-bold text-sm text-foreground/60 group-hover:text-white">{item.name}</span>}
             </Link>
           ))}
@@ -117,7 +106,7 @@ export default function LabelDashboardLayout({
             onClick={handleLinkClick}
             className="flex items-center gap-3 p-3 rounded-xl hover:bg-foreground/5 transition-all group"
           >
-             <Settings className="w-5 h-5 text-foreground/40 group-hover:text-foreground" />
+             <RealIcon name="settings" size={20} className="shrink-0 opacity-80 group-hover:opacity-100" />
              {isSidebarOpen && <span className="font-bold text-sm text-foreground/60 group-hover:text-foreground">Settings</span>}
           </Link>
           <button

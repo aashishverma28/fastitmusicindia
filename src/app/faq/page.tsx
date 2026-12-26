@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Minus, Search, MessageCircle, HelpCircle, ChevronRight, ArrowRight } from "lucide-react";
+import { Plus, Minus, Search, ChevronRight, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 const faqs = [
   {
@@ -76,7 +77,7 @@ export default function FAQPage() {
             animate={{ opacity: 1, scale: 1 }}
             className="inline-block p-3 bg-white/5 rounded-2xl border border-white/10"
           >
-            <HelpCircle className="w-8 h-8 text-secondary" />
+            <RealIcon name="support" size={34} />
           </motion.div>
           <h1 className="text-5xl md:text-7xl font-black font-display text-white tracking-tighter">
             How can we <span className="text-secondary">help?</span>
@@ -174,7 +175,7 @@ export default function FAQPage() {
             <div className="mt-12 p-8 glass rounded-3xl border border-white/5 flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="flex items-center gap-6">
                  <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
-                    <MessageCircle className="w-8 h-8 text-primary" />
+                    <RealIcon name="support" size={34} />
                  </div>
                  <div className="space-y-1">
                     <h4 className="text-xl font-bold text-white">Still have questions?</h4>

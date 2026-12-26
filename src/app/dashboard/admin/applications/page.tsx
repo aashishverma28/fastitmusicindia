@@ -3,16 +3,15 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { 
-  FileCheck, 
   Search, 
   Filter, 
-  ArrowUpRight, 
   CheckCircle2, 
   XCircle, 
   Clock,
   ChevronRight
 } from "lucide-react";
 import Link from "next/link";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 export default async function AdminApplicationsPage() {
   const session = await getServerSession(authOptions);
@@ -128,7 +127,9 @@ export default async function AdminApplicationsPage() {
             </div>
           )) : (
             <div className="p-24 text-center">
-               <FileCheck className="w-16 h-16 text-white/10 mx-auto mb-6" />
+               <div className="mx-auto mb-6 flex justify-center">
+                  <RealIcon name="file" size={64} className="opacity-65" />
+               </div>
                <p className="text-white/20 font-bold text-xl italic tracking-tight">System Registry is Currently Empty</p>
             </div>
           )}

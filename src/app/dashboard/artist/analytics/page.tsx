@@ -3,18 +3,12 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { 
-  TrendingUp, 
-  Music, 
-  MapPin, 
-  Globe, 
-  Headphones, 
-  Calendar,
-  Layers,
   ChevronUp,
   ChevronDown,
   ArrowRight
 } from "lucide-react";
 import Link from "next/link";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 export default async function ArtistAnalyticsPage() {
   const session = await getServerSession(authOptions);
@@ -67,7 +61,7 @@ export default async function ArtistAnalyticsPage() {
          <div className="glass p-8 rounded-[2.5rem] border border-white/5 space-y-4 shadow-[0_0_50px_rgba(255,136,182,0.05)]">
             <div className="flex items-center justify-between">
                <div className="p-4 rounded-2xl bg-primary/20">
-                  <Headphones className="w-6 h-6 text-primary" />
+                  <RealIcon name="headphones" size={24} />
                </div>
                <div className="flex items-center gap-1 text-green-400 text-xs font-black">
                   <ChevronUp className="w-4 h-4" /> 12%
@@ -82,7 +76,7 @@ export default async function ArtistAnalyticsPage() {
          <div className="glass p-8 rounded-[2.5rem] border border-white/5 space-y-4 shadow-[0_0_50px_rgba(59,130,246,0.05)]">
             <div className="flex items-center justify-between">
                <div className="p-4 rounded-2xl bg-blue-400/20">
-                  < Globe className="w-6 h-6 text-blue-400" />
+                  <RealIcon name="globe" size={24} />
                </div>
                <div className="flex items-center gap-1 text-green-400 text-xs font-black">
                   <ChevronUp className="w-4 h-4" /> 8%
@@ -97,7 +91,7 @@ export default async function ArtistAnalyticsPage() {
          <div className="glass p-8 rounded-[2.5rem] border border-white/5 space-y-4 shadow-[0_0_50px_rgba(34,197,94,0.05)]">
             <div className="flex items-center justify-between">
                <div className="p-4 rounded-2xl bg-green-400/20">
-                  <TrendingUp className="w-6 h-6 text-green-400" />
+                  <RealIcon name="chart" size={24} />
                </div>
                <div className="flex items-center gap-1 text-red-400 text-xs font-black">
                   <ChevronDown className="w-4 h-4" /> 2%
@@ -199,7 +193,7 @@ export default async function ArtistAnalyticsPage() {
          {/* Track Performance List */}
          <div className="lg:col-span-4 space-y-6">
             <h2 className="text-xl font-bold text-white italic flex items-center gap-3">
-               <Music className="w-5 h-5 text-primary" /> Track Power
+               <RealIcon name="music" size={20} /> Track Power
             </h2>
             <div className="glass p-2 rounded-[3rem] border border-white/5 divide-y divide-white/5">
                {topTracks.length > 0 ? topTracks.map((t: any, i) => (
@@ -218,15 +212,17 @@ export default async function ArtistAnalyticsPage() {
                  </div>
                )) : (
                  <div className="p-20 text-center space-y-4">
-                    <Layers className="w-10 h-10 text-white/5 mx-auto" />
+                    <div className="mx-auto flex justify-center">
+                       <RealIcon name="disc" size={40} className="opacity-50" />
+                    </div>
                     <p className="text-xs font-bold text-white/20 italic tracking-tighter">Insufficient Data for Ranking</p>
                  </div>
                )}
             </div>
 
             <div className="bg-gradient-to-br from-primary/10 to-secondary/10 p-8 rounded-[2.5rem] border border-white/10 space-y-4 relative overflow-hidden group">
-               <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-20 transition-all">
-                  <MapPin className="w-24 h-24" />
+               <div className="absolute top-0 right-0 p-8 opacity-15 group-hover:opacity-25 transition-all">
+                  <RealIcon name="pin" size={96} />
                </div>
                <h3 className="text-2xl font-black text-white italic tracking-tighter">Territory Reach</h3>
                <p className="text-sm text-white/40 font-sans leading-relaxed">

@@ -3,18 +3,18 @@
 import React from "react";
 import { PhoneCall, Radio } from "lucide-react";
 
-interface DspLogoItem {
+export interface DspLogoItem {
   src: string;
   alt: string;
   className?: string;
 }
 
-interface DspPartner {
+export interface DspPartner {
   name: string;
   logos: DspLogoItem[];
 }
 
-const DSP_ROW_ONE: DspPartner[] = [
+export const DSP_ROW_ONE: DspPartner[] = [
   { name: "Spotify", logos: [{ src: "/dsp/spotify.svg", alt: "Spotify logo", className: "rounded-full object-contain" }] },
   { name: "Apple Music", logos: [{ src: "/dsp/apple-music.svg", alt: "Apple Music logo", className: "rounded-lg object-contain" }] },
   { name: "YouTube", logos: [{ src: "/dsp/youtube.svg", alt: "YouTube logo", className: "object-contain" }] },
@@ -25,7 +25,7 @@ const DSP_ROW_ONE: DspPartner[] = [
   { name: "Baahi", logos: [{ src: "/dsp/baahi.webp", alt: "Baahi logo", className: "rounded-full object-cover" }] },
 ];
 
-const DSP_ROW_TWO: DspPartner[] = [
+export const DSP_ROW_TWO: DspPartner[] = [
   { name: "Tidal", logos: [{ src: "/dsp/tidal.svg", alt: "Tidal logo", className: "object-contain dark:brightness-0 dark:invert" }] },
   { name: "Deezer", logos: [{ src: "/dsp/deezer.svg", alt: "Deezer logo", className: "object-contain" }] },
   { name: "Snapchat", logos: [{ src: "/dsp/snapchat.webp", alt: "Snapchat logo", className: "rounded-lg object-cover" }] },
@@ -40,6 +40,8 @@ const DSP_ROW_TWO: DspPartner[] = [
   { name: "Pandora", logos: [{ src: "/dsp/pandora.webp", alt: "Pandora logo", className: "object-contain" }] },
   { name: "Shazam", logos: [{ src: "/dsp/shazam.svg", alt: "Shazam logo", className: "rounded-full object-contain" }] },
 ];
+
+export const ALL_DSP_PARTNERS: DspPartner[] = [...DSP_ROW_ONE, ...DSP_ROW_TWO];
 
 function MarqueeTrack({
   partners,

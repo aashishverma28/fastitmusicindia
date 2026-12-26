@@ -4,10 +4,9 @@ import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { 
-  LayoutDashboard, Mic, AlbumIcon, ClipboardList, 
-  CreditCard, Settings, Bell, Search, LogOut, 
-  TrendingUp, ClockAlert, CheckCircle2, Users 
+  TrendingUp, ClockAlert
 } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import { Skeleton } from "@/components/shared/Skeleton";
 import ResetPasswordButton from "@/components/admin/ResetPasswordButton";
 
@@ -111,7 +110,9 @@ export default function EmployeeDashboard() {
           ))
         ) : artists.length === 0 ? (
           <div className="rounded-2xl p-10 text-center border border-dashed border-white/10" style={{ background: "var(--card-bg)" }}>
-            <Users className="w-10 h-10 mx-auto mb-3 text-white/20" />
+            <div className="mx-auto mb-3 flex justify-center">
+              <RealIcon name="users" size={40} className="opacity-70" />
+            </div>
             <p className="text-white/40">No artists found</p>
           </div>
         ) : (

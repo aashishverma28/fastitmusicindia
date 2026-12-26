@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { MapPin, ArrowRight, Music2, Globe2, Zap, Users, Instagram } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import { ScribbleUnderline, ScribbleUnderlineDouble, CurlyArrow, BadgeStamp } from "@/components/shared/Doodles";
 
 export default function AboutPage() {
@@ -18,22 +19,22 @@ export default function AboutPage() {
     {
       title: "Talent Scouting",
       description: "We are on a continuous mission to find and nurture the next generation of independent musical voices.",
-      icon: <Users className="w-6 h-6 text-[#ffc301]" />,
+      iconSrc: "/icons/about/talent-scouting.png",
     },
     {
       title: "Production",
       description: "From concept to final master, we provide the technical and creative support to polish your sound.",
-      icon: <Music2 className="w-6 h-6 text-[#f00a88]" />,
+      iconSrc: "/icons/about/production.png",
     },
     {
       title: "Distribution & Promotion",
       description: "Global delivery to 150+ platforms with strategic marketing to ensure your music reaches the right ears.",
-      icon: <Globe2 className="w-6 h-6 text-[#00b0fc]" />,
+      iconSrc: "/icons/about/distribution.png",
     },
     {
       title: "Digital Branding",
       description: "Building your visual identity and online presence to stand out in the crowded digital music landscape.",
-      icon: <Zap className="w-6 h-6 text-[#ffab00]" />,
+      iconSrc: "/icons/about/digital-branding.png",
     },
   ];
 
@@ -208,8 +209,15 @@ export default function AboutPage() {
                 transition={{ delay: i * 0.08 }}
                 className="neubrutalist-card-pink p-10 rounded-none space-y-6 group hover:translate-y-[-6px] transition-all duration-300"
               >
-                <div className="w-14 h-14 bg-white/5 border border-white/10 rounded-none flex items-center justify-center group-hover:bg-white/10 transition-colors">
-                  {s.icon}
+                <div className="w-14 h-14 bg-transparent flex items-center justify-start">
+                  <img
+                    src={s.iconSrc}
+                    alt={`${s.title} icon`}
+                    width={48}
+                    height={48}
+                    loading="lazy"
+                    className="w-12 h-12 object-contain bg-transparent group-hover:scale-110 transition-transform duration-300"
+                  />
                 </div>
                 <h3 className="text-2xl font-black font-display text-white tracking-tight">{s.title}</h3>
                 <p className="text-white/50 leading-relaxed font-sans text-sm font-medium">{s.description}</p>
@@ -301,9 +309,10 @@ export default function AboutPage() {
                       href={member.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center w-8.5 h-8.5 bg-white/5 border border-white/10 rounded-full hover:bg-primary hover:text-white hover:border-primary transition-all duration-300"
+                      aria-label={`${member.name} Instagram`}
+                      className="inline-flex items-center justify-center w-9 h-9 bg-transparent hover:scale-110 transition-transform duration-300"
                     >
-                      <Instagram className="w-4 h-4" />
+                      <RealIcon name="instagram" size={22} />
                     </a>
                   </div>
                 </div>
@@ -330,7 +339,7 @@ export default function AboutPage() {
             <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="neubrutalist-card-pink p-8 rounded-none space-y-4 relative overflow-hidden">
                 <div className="flex items-center gap-3 text-primary">
-                  <MapPin className="w-5 h-5" />
+                  <RealIcon name="pin" size={22} />
                   <span className="font-black uppercase tracking-widest text-xs">Registered Office</span>
                 </div>
                 <p className="text-white font-black text-xl tracking-tight">Rangamati, Dergaon</p>
@@ -339,7 +348,7 @@ export default function AboutPage() {
               </div>
               <div className="neubrutalist-card-yellow p-8 rounded-none space-y-4 relative overflow-hidden">
                 <div className="flex items-center gap-3 text-secondary">
-                  <Music2 className="w-5 h-5" />
+                  <RealIcon name="production" size={22} />
                   <span className="font-black uppercase tracking-widest text-xs">Corporate Studio</span>
                 </div>
                 <p className="text-white font-black text-xl tracking-tight">Near Bapuji Mandir, Dergaon</p>

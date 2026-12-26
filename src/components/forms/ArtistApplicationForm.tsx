@@ -20,12 +20,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { uploadFile } from "@/lib/supabase";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 const steps = [
-  { id: 1, name: "Profile", icon: <User className="w-5 h-5" /> },
-  { id: 2, name: "Creativity", icon: <Music className="w-5 h-5" /> },
-  { id: 3, name: "Verification", icon: <ShieldCheck className="w-5 h-5" /> },
-  { id: 4, name: "Payout", icon: <CreditCard className="w-5 h-5" /> },
+  { id: 1, name: "Profile", icon: <RealIcon name="user" size={20} /> },
+  { id: 2, name: "Creativity", icon: <RealIcon name="music" size={20} /> },
+  { id: 3, name: "Verification", icon: <RealIcon name="shield" size={20} /> },
+  { id: 4, name: "Payout", icon: <RealIcon name="payout" size={20} /> },
 ];
 
 export default function ArtistApplicationForm() {

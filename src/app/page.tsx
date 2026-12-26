@@ -4,7 +4,8 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Play, Pause, SkipForward, ArrowRight, Activity, Headset, Volume2, Sparkles, Star } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import { ScribbleUnderline, ScribbleUnderlineDouble, CurlyArrow, HandDrawnCircle, BadgeStamp, SketchyStar, SparkleDoodle } from "@/components/shared/Doodles";
 import { VinylCard } from "@/components/shared/VinylCard";
 import DspPartnersSection from "@/components/shared/DspPartnersSection";
@@ -508,7 +509,7 @@ export default function Home() {
                 Get Started Today
               </Link>
             </div>
-            <Activity className="absolute -bottom-10 -right-10 w-[280px] h-[280px] text-white/5 rotate-12 group-hover:rotate-0 transition-transform duration-700" />
+            <RealIcon name="chart" size={220} className="absolute -bottom-10 -right-10 opacity-10 rotate-12 group-hover:rotate-0 transition-transform duration-700 pointer-events-none" />
           </motion.div>
           
           <motion.div 
@@ -516,7 +517,7 @@ export default function Home() {
             className="neubrutalist-card-blue p-12 rounded-none flex flex-col justify-between border-2 border-white relative"
           >
             <div>
-              <Headset className="text-accent-blue w-12 h-12 mb-8" />
+              <RealIcon name="headphones" size={48} className="mb-8" />
               <h3 className="text-3xl font-display font-black text-white mb-4">Dedicated Support</h3>
               <p className="text-white/60 font-sans font-medium leading-relaxed">
                 24/7 support. Work directly with human team members for release queries and metadata fixes.

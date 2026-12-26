@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { RealIcon } from "@/components/shared/RealIcon";
 import { 
   Scale, 
   ArrowLeft, 
@@ -142,15 +143,15 @@ export default function TermsPage() {
         {/* Title Header */}
         <div className="space-y-4 mb-16">
           <div className="w-16 h-16 bg-white/5 border border-white/10 flex items-center justify-center text-secondary">
-            <Scale className="w-8 h-8" />
+            <RealIcon name="file" size={32} />
           </div>
           <h1 className="text-5xl sm:text-6xl md:text-7xl font-black font-display text-white tracking-tighter leading-none">
             Terms & <span className="text-secondary">Conditions</span>
           </h1>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-bold uppercase tracking-widest text-white/50 font-sans">
-            <span className="flex items-center gap-1.5"><Globe className="w-3.5 h-3.5 text-primary" /> www.fastitmusic.in</span>
-            <span className="flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5 text-secondary" /> Effective: July 2025</span>
-            <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5 text-[#00b0fc]" /> Last Updated: July 2025</span>
+            <span className="flex items-center gap-1.5"><RealIcon name="globe" size={14} /> www.fastitmusic.in</span>
+            <span className="flex items-center gap-1.5"><RealIcon name="calendar" size={14} /> Effective: July 2025</span>
+            <span className="flex items-center gap-1.5"><RealIcon name="clock" size={14} /> Last Updated: July 2025</span>
           </div>
         </div>
 

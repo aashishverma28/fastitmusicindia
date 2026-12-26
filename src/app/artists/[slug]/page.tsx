@@ -6,19 +6,11 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { 
   ArrowLeft, 
-  Users, 
   Play, 
-  Instagram, 
-  Twitter, 
-  Youtube, 
-  Star,
-  Music,
-  Disc,
   ArrowRight,
-  Verified,
-  Loader2,
-  Mail
+  Loader2
 } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import { useAudioStore } from "@/lib/store/useAudioStore";
 import { notFound } from "next/navigation";
 
@@ -126,11 +118,11 @@ export default function ArtistProfilePage({ params }: { params: Promise<{ slug: 
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
                  <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary/20 dark:bg-secondary/15 border-2 border-secondary text-foreground dark:text-secondary font-black text-xs uppercase tracking-widest shadow-[2px_2px_0px_0px_#f00a88]">
-                    <Verified className="w-4 h-4 fill-secondary text-foreground dark:text-black" /> Verified Artist
+                    <RealIcon name="check" size={16} /> Verified Artist
                  </div>
                  {artist.genre && (
                    <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-foreground/5 dark:bg-white/5 border border-foreground/15 dark:border-white/15 text-foreground/80 dark:text-zinc-300 font-bold uppercase text-[11px] tracking-widest">
-                      <Music className="w-3.5 h-3.5 text-primary" /> {artist.genre}
+                      <RealIcon name="music" size={14} /> {artist.genre}
                    </div>
                  )}
               </div>
@@ -139,7 +131,7 @@ export default function ArtistProfilePage({ params }: { params: Promise<{ slug: 
               </h1>
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-8">
                  <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-card-bg dark:bg-[#111113] border-2 border-foreground/10 dark:border-white/10 shadow-[3px_3px_0px_0px_#00b0fc]">
-                    <Disc className="w-6 h-6 text-primary dark:text-secondary" />
+                    <RealIcon name="disc" size={24} />
                     <span className="text-2xl sm:text-3xl font-black font-display text-foreground">{artist.totalStreams ? artist.totalStreams.toLocaleString() : "0"}</span>
                     <span className="text-foreground/60 dark:text-zinc-400 font-bold uppercase text-[10px] tracking-widest mt-1">Total Plays</span>
                  </div>
@@ -158,7 +150,7 @@ export default function ArtistProfilePage({ params }: { params: Promise<{ slug: 
                       className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-card-bg dark:bg-[#111113] border-2 border-foreground/15 dark:border-white/15 flex items-center justify-center text-foreground dark:text-zinc-100 hover:bg-secondary hover:text-black dark:hover:bg-secondary dark:hover:text-black hover:border-foreground dark:hover:border-white transition-all shadow-[3px_3px_0px_0px_#00b0fc]" 
                       title={`Contact: ${artist.email}`}
                     >
-                       <Mail className="w-5 h-5 sm:w-6 sm:h-6" />
+                       <RealIcon name="mail" size={22} />
                     </a>
                   )}
                   {artist.links?.instagram && (
@@ -169,7 +161,7 @@ export default function ArtistProfilePage({ params }: { params: Promise<{ slug: 
                       className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-card-bg dark:bg-[#111113] border-2 border-foreground/15 dark:border-white/15 flex items-center justify-center text-foreground dark:text-zinc-100 hover:bg-secondary hover:text-black dark:hover:bg-secondary dark:hover:text-black hover:border-foreground dark:hover:border-white transition-all shadow-[3px_3px_0px_0px_#f00a88]" 
                       title="Instagram"
                     >
-                       <Instagram className="w-5 h-5 sm:w-6 sm:h-6" />
+                       <RealIcon name="instagram" size={22} />
                     </a>
                   )}
                   {artist.links?.twitter && (
@@ -178,9 +170,9 @@ export default function ArtistProfilePage({ params }: { params: Promise<{ slug: 
                       target="_blank" 
                       rel="noopener noreferrer" 
                       className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-card-bg dark:bg-[#111113] border-2 border-foreground/15 dark:border-white/15 flex items-center justify-center text-foreground dark:text-zinc-100 hover:bg-secondary hover:text-black dark:hover:bg-secondary dark:hover:text-black hover:border-foreground dark:hover:border-white transition-all shadow-[3px_3px_0px_0px_#00b0fc]" 
-                      title="Twitter"
+                      title="X (Twitter)"
                     >
-                       <Twitter className="w-5 h-5 sm:w-6 sm:h-6" />
+                       <RealIcon name="x" size={20} />
                     </a>
                   )}
                   {artist.links?.youtube && (
@@ -191,7 +183,7 @@ export default function ArtistProfilePage({ params }: { params: Promise<{ slug: 
                       className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-card-bg dark:bg-[#111113] border-2 border-foreground/15 dark:border-white/15 flex items-center justify-center text-foreground dark:text-zinc-100 hover:bg-secondary hover:text-black dark:hover:bg-secondary dark:hover:text-black hover:border-foreground dark:hover:border-white transition-all shadow-[3px_3px_0px_0px_#ffc301]" 
                       title="YouTube"
                     >
-                       <Youtube className="w-5 h-5 sm:w-6 sm:h-6" />
+                       <RealIcon name="youtube" size={24} />
                     </a>
                   )}
                </div>
@@ -261,7 +253,9 @@ export default function ArtistProfilePage({ params }: { params: Promise<{ slug: 
                     ))
                  ) : (
                     <div className="py-20 text-center bg-card-bg/50 dark:bg-[#111113]/50 rounded-3xl border-2 border-dashed border-foreground/15 dark:border-white/15 space-y-4">
-                       <Disc className="w-12 h-12 text-foreground/30 dark:text-zinc-600 mx-auto" />
+                       <div className="mx-auto flex justify-center">
+                         <RealIcon name="disc" size={48} className="opacity-70" />
+                       </div>
                        <p className="text-foreground/60 dark:text-zinc-400 font-bold">New music coming soon.</p>
                     </div>
                  )}
@@ -277,7 +271,7 @@ export default function ArtistProfilePage({ params }: { params: Promise<{ slug: 
            >
                <div className="bg-card-bg dark:bg-[#111113] p-6 sm:p-8 rounded-3xl border-2 border-foreground/15 dark:border-white/10 shadow-[5px_5px_0px_0px_#00b0fc] space-y-6 sm:space-y-8">
                   <h3 className="text-xs font-black uppercase tracking-[0.2em] text-foreground/70 dark:text-zinc-400 flex items-center gap-2">
-                    <Users className="w-4 h-4 text-accent-blue" /> Artist Stats
+                    <RealIcon name="users" size={16} /> Artist Stats
                   </h3>
                   <div className="space-y-5">
                      <div className="flex justify-between items-center pb-3 border-b border-foreground/10 dark:border-white/5">
@@ -300,7 +294,7 @@ export default function ArtistProfilePage({ params }: { params: Promise<{ slug: 
                {artist.platformStats && artist.platformStats.length > 0 && (
                  <div className="bg-card-bg dark:bg-[#111113] p-6 sm:p-8 rounded-3xl border-2 border-foreground/15 dark:border-white/10 shadow-[5px_5px_0px_0px_#ffc301] space-y-6 sm:space-y-8">
                     <h3 className="text-xs font-black uppercase tracking-[0.2em] text-foreground/70 dark:text-zinc-400 flex items-center gap-2">
-                      <Disc className="w-4 h-4 text-secondary" /> Platform Breakdown
+                      <RealIcon name="disc" size={16} /> Platform Breakdown
                     </h3>
                     <div className="space-y-4">
                        {artist.platformStats.map((stat: any) => (
@@ -315,7 +309,7 @@ export default function ArtistProfilePage({ params }: { params: Promise<{ slug: 
 
               <div className="p-6 sm:p-8 rounded-3xl border-2 border-secondary/60 bg-secondary/15 dark:bg-secondary/10 shadow-[5px_5px_0px_0px_#f00a88] space-y-6">
                  <div className="flex items-center gap-2">
-                   <Star className="w-4 h-4 text-secondary fill-secondary" />
+                   <RealIcon name="star" size={18} />
                    <h3 className="text-xs font-black uppercase tracking-[0.2em] text-foreground dark:text-secondary">Join the Roster</h3>
                  </div>
                  <p className="text-foreground/80 dark:text-zinc-300 text-sm font-sans leading-relaxed">

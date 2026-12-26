@@ -18,12 +18,13 @@ import {
   Lock
 } from "lucide-react";
 import { uploadFile } from "@/lib/supabase";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 const steps = [
-  { id: 1, name: "Label Profile", icon: <Building2 className="w-5 h-5" /> },
-  { id: 2, name: "Contact", icon: <Mail className="w-5 h-5" /> },
-  { id: 3, name: "Business", icon: <Briefcase className="w-5 h-5" /> },
-  { id: 4, name: "Payout", icon: <CreditCard className="w-5 h-5" /> },
+  { id: 1, name: "Label Profile", icon: <RealIcon name="label" size={20} /> },
+  { id: 2, name: "Contact", icon: <RealIcon name="mail" size={20} /> },
+  { id: 3, name: "Business", icon: <RealIcon name="briefcase" size={20} /> },
+  { id: 4, name: "Payout", icon: <RealIcon name="payout" size={20} /> },
 ];
 
 export default function LabelApplicationForm() {

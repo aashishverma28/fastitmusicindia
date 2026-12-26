@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Camera, CheckCircle2, Loader2, Lock, ShieldCheck } from "lucide-react";
+import { Camera, Loader2 } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 interface ProfileHeaderCardProps {
   title: string;
@@ -96,7 +97,7 @@ export function ProfileHeaderCard({
                 : "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5" />
+            <RealIcon name="shield" size={14} />
             {isVerified ? verifiedLabel : pendingLabel}
           </span>
         </div>
@@ -141,14 +142,14 @@ export function MaskedKycNotice({ description, actionHref, actionLabel }: Masked
   return (
     <div className="p-5 rounded-2xl bg-primary/5 border border-primary/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div className="flex items-start gap-3">
-        <Lock className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+        <RealIcon name="shield" size={20} className="shrink-0 mt-0.5" />
         <p className="text-xs text-white/60 leading-relaxed">{description}</p>
       </div>
       <Link
         href={actionHref}
         className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-[10px] font-black uppercase tracking-widest shrink-0 text-center transition-all inline-flex items-center justify-center gap-1.5"
       >
-        <CheckCircle2 className="w-3.5 h-3.5 text-primary" />
+        <RealIcon name="check" size={14} />
         {actionLabel}
       </Link>
     </div>

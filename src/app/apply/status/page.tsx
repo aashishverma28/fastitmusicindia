@@ -16,6 +16,7 @@ import {
   Loader2
 } from "lucide-react";
 import Link from "next/link";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 export default function ApplicationStatusPage() {
   const [trackingId, setTrackingId] = useState("");
@@ -51,7 +52,7 @@ export default function ApplicationStatusPage() {
     switch (status) {
       case "NEW":
         return { 
-          icon: <Clock className="w-12 h-12 text-blue-500" />, 
+          icon: <RealIcon name="clock" size={48} />, 
           title: "Received", 
           desc: "Your application has been received and is waiting for our A&R team to start the initial review.",
           color: "text-blue-500",
@@ -59,7 +60,7 @@ export default function ApplicationStatusPage() {
         };
       case "UNDER_REVIEW":
         return { 
-          icon: <ShieldCheck className="w-12 h-12 text-yellow-600" />, 
+          icon: <RealIcon name="shield" size={48} />, 
           title: "Under Review", 
           desc: "Our team is currently verifying your identity and musical credentials. This typically takes 3-5 business days.",
           color: "text-yellow-600",
@@ -67,7 +68,7 @@ export default function ApplicationStatusPage() {
         };
       case "APPROVED":
         return { 
-          icon: <CheckCircle2 className="w-12 h-12 text-primary" />, 
+          icon: <RealIcon name="check" size={48} />, 
           title: "Approved!", 
           desc: "Congratulations! Your application has been approved. Check your email for temporary login credentials.",
           color: "text-primary",
@@ -180,7 +181,7 @@ export default function ApplicationStatusPage() {
                 <div className="space-y-1">
                    <p className="text-[10px] font-black uppercase tracking-widest text-foreground/45">Application Type</p>
                    <div className="flex items-center justify-center gap-2 text-foreground font-bold">
-                      {result.type === "ARTIST" ? <Music className="w-4 h-4 text-primary" /> : <Building2 className="w-4 h-4 text-secondary" />}
+                      {result.type === "ARTIST" ? <RealIcon name="music" size={18} /> : <RealIcon name="label" size={18} />}
                       {result.type}
                    </div>
                 </div>

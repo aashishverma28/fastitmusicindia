@@ -2,20 +2,10 @@
 
 import Image from "next/image";
 import {
-  AudioLines,
-  Award,
-  Briefcase,
-  Disc3,
-  FileSignature,
-  FileText,
-  IndianRupee,
-  LayoutDashboard,
   LogOut,
-  Music2,
-  Sliders,
-  Wallet,
   X,
 } from "lucide-react";
+import { RealIcon, RealIconName } from "@/components/shared/RealIcon";
 import type { CreatorAccountDTO } from "@/data/creators/types";
 import type { DashboardTabId } from "./roleStyles";
 
@@ -32,7 +22,7 @@ interface SidebarProps {
 interface NavItem {
   id: DashboardTabId;
   label: string;
-  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
+  icon: RealIconName;
   accentColor?: string;
 }
 
@@ -46,12 +36,12 @@ export function Sidebar({
   onLogout,
 }: SidebarProps) {
   const sharedItems: NavItem[] = [
-    { id: "overview", label: "Overview", icon: LayoutDashboard },
-    { id: "catalog", label: "My Catalog & Credits", icon: Disc3 },
-    { id: "royalties", label: "Royalties & Earnings", icon: IndianRupee },
-    { id: "payouts", label: "Payouts & Tax", icon: Wallet },
-    { id: "contracts", label: "Contracts & Splits", icon: FileSignature },
-    { id: "iprs", label: "PRO / IPRS Profile", icon: Award },
+    { id: "overview", label: "Overview", icon: "home" },
+    { id: "catalog", label: "My Catalog & Credits", icon: "disc" },
+    { id: "royalties", label: "Royalties & Earnings", icon: "payout" },
+    { id: "payouts", label: "Payouts & Tax", icon: "chart" },
+    { id: "contracts", label: "Contracts & Splits", icon: "file" },
+    { id: "iprs", label: "PRO / IPRS Profile", icon: "shield" },
   ];
 
   const roleItems: NavItem[] = [];
@@ -59,7 +49,7 @@ export function Sidebar({
     roleItems.push({
       id: "producer",
       label: "Studio Deliverables",
-      icon: Sliders,
+      icon: "sliders",
       accentColor: "#f00a88",
     });
   }
@@ -67,13 +57,13 @@ export function Sidebar({
     roleItems.push({
       id: "composer-vault",
       label: "Composition Vault",
-      icon: Music2,
+      icon: "music",
       accentColor: "#ffc301",
     });
     roleItems.push({
       id: "composer-sync",
       label: "Sync Briefs Board",
-      icon: Briefcase,
+      icon: "briefcase",
       accentColor: "#ffab00",
     });
   }
@@ -81,7 +71,7 @@ export function Sidebar({
     roleItems.push({
       id: "lyricist",
       label: "Lyric Editor & .LRC",
-      icon: FileText,
+      icon: "file",
       accentColor: "#00b0fc",
     });
   }
@@ -94,7 +84,6 @@ export function Sidebar({
   const renderNavItem = (item: NavItem) => {
     const isActive = activeTab === item.id;
     const accent = item.accentColor || "#f00a88";
-    const Icon = item.icon;
     return (
       <button
         key={item.id}
@@ -113,11 +102,10 @@ export function Sidebar({
           justifyContent: isDesktopCollapsed ? "center" : "flex-start",
         }}
       >
-        <Icon
-          className="w-5 h-5 shrink-0 transition-colors"
-          style={{
-            color: isActive ? accent : "rgba(255,255,255,0.45)",
-          }}
+        <RealIcon
+          name={item.icon}
+          size={20}
+          className={`shrink-0 transition-opacity ${isActive ? "opacity-100" : "opacity-75"}`}
         />
         {!isDesktopCollapsed && (
           <span className="text-sm font-bold truncate">{item.label}</span>
@@ -229,10 +217,7 @@ export function Sidebar({
             >
               {!isDesktopCollapsed && (
                 <div className="px-3 pb-1 flex items-center gap-1.5">
-                  <AudioLines
-                    className="w-3 h-3"
-                    style={{ color: "#ffc301" }}
-                  />
+                  <RealIcon name="headphones" size={14} />
                   <p
                     className="text-[10px] font-black uppercase tracking-[0.2em]"
                     style={{ color: "#ffc301" }}

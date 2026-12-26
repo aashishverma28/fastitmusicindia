@@ -4,21 +4,10 @@ import { signOut, useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { 
-  LayoutDashboard, 
-  Music, 
-  TrendingUp, 
-  Users, 
-  DollarSign, 
-  PlusCircle,
-  Settings, 
   LogOut,
   Menu,
-  Search,
-  ChevronRight,
-  Headphones,
-  Calendar,
-  Link2
 } from "lucide-react";
+import { RealIcon, RealIconName } from "@/components/shared/RealIcon";
 import { useState, useEffect } from "react";
 import NotificationBell from "@/components/layout/NotificationBell";
 import DashboardProfileMenu from "@/components/layout/DashboardProfileMenu";
@@ -51,12 +40,12 @@ export default function ArtistDashboardLayout({
     redirect("/login");
   }
 
-  const menuItems = [
-    { name: "Overview", href: "/dashboard/artist", icon: LayoutDashboard },
-    { name: "My Releases", href: "/dashboard/artist/releases", icon: Music },
-    { name: "Services", href: "/dashboard/artist/services", icon: Link2 },
-    { name: "Global Analytics", href: "/dashboard/artist/analytics", icon: TrendingUp },
-    { name: "Payments", href: "/dashboard/artist/payments", icon: DollarSign },
+  const menuItems: { name: string; href: string; icon: RealIconName }[] = [
+    { name: "Overview", href: "/dashboard/artist", icon: "home" },
+    { name: "My Releases", href: "/dashboard/artist/releases", icon: "music" },
+    { name: "Services", href: "/dashboard/artist/services", icon: "link" },
+    { name: "Global Analytics", href: "/dashboard/artist/analytics", icon: "chart" },
+    { name: "Payments", href: "/dashboard/artist/payments", icon: "payout" },
   ];
 
   const handleLinkClick = () => {
@@ -94,7 +83,7 @@ export default function ArtistDashboardLayout({
               onClick={handleLinkClick}
               className="flex items-center gap-3 p-3 rounded-xl hover:bg-foreground/5 transition-all group"
             >
-              <item.icon className="w-5 h-5 text-foreground/40 group-hover:text-primary transition-colors" />
+              <RealIcon name={item.icon} size={20} className="shrink-0 opacity-85 group-hover:opacity-100 transition-opacity" />
               {isSidebarOpen && <span className="font-bold text-sm text-foreground/60 group-hover:text-foreground">{item.name}</span>}
             </Link>
           ))}
@@ -104,7 +93,7 @@ export default function ArtistDashboardLayout({
             onClick={handleLinkClick}
             className={`flex items-center gap-3 p-3 rounded-xl bg-primary/10 border border-primary/20 hover:bg-primary/20 transition-all group ${!isSidebarOpen && "justify-center"}`}
           >
-             <PlusCircle className="w-5 h-5 text-primary" />
+             <RealIcon name="rocket" size={20} className="shrink-0" />
              {isSidebarOpen && <span className="font-bold text-sm text-primary">New Release</span>}
           </Link>
         </nav>
@@ -115,7 +104,7 @@ export default function ArtistDashboardLayout({
             onClick={handleLinkClick}
             className="flex items-center gap-3 p-3 rounded-xl hover:bg-foreground/5 transition-all group"
           >
-             <Settings className="w-5 h-5 text-foreground/40 group-hover:text-foreground" />
+             <RealIcon name="settings" size={20} className="shrink-0 opacity-80 group-hover:opacity-100" />
              {isSidebarOpen && <span className="font-bold text-sm text-foreground/60 group-hover:text-foreground">Settings</span>}
           </Link>
           <button
@@ -141,7 +130,7 @@ export default function ArtistDashboardLayout({
                 <p className="text-[10px] font-black uppercase tracking-widest text-primary bg-primary/10 px-3 py-1 rounded-full border border-primary/20">Artist Account</p>
                 <div className="h-4 w-px bg-foreground/10"></div>
                 <div className="flex items-center gap-2 text-foreground/40 text-xs font-bold">
-                   <Calendar className="w-3.5 h-3.5" />
+                   <RealIcon name="calendar" size={14} />
                    {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
                 </div>
              </div>

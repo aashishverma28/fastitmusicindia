@@ -3,21 +3,12 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { 
-  Music, 
-  TrendingUp, 
-  Users, 
-  DollarSign, 
-  ArrowUpRight, 
-  Play,
-  Clock,
-  ExternalLink,
-  ChevronRight,
-  Headphones,
   Download,
   PlusCircle
 } from "lucide-react";
 import Link from "next/link";
 import { getReleaseStatusMeta } from "@/lib/release-status";
+import { RealIcon, RealIconName } from "@/components/shared/RealIcon";
 
 export default async function ArtistDashboardPage() {
   const session = await getServerSession(authOptions);
@@ -41,7 +32,7 @@ export default async function ArtistDashboardPage() {
      return (
         <div className="flex flex-col items-center justify-center h-[60vh] text-center space-y-6">
            <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center border border-primary/20">
-              <Users className="w-10 h-10 text-primary" />
+              <RealIcon name="users" size={40} />
            </div>
            <div className="space-y-2">
               <h2 className="text-2xl font-black text-white italic tracking-tight">Complete Your Profile</h2>
@@ -67,11 +58,11 @@ export default async function ArtistDashboardPage() {
     return n.toString();
   };
 
-  const stats = [
-    { name: "Total Streams", value: totalStreams > 0 ? formatNum(totalStreams) : "0", change: totalStreams > 0 ? "+12%" : "-", icon: Headphones, color: "text-primary", bg: "bg-primary/10" },
-    { name: "Monthly Listeners", value: monthlyListeners > 0 ? formatNum(monthlyListeners) : "0", change: monthlyListeners > 0 ? "+5%" : "-", icon: Users, color: "text-blue-400", bg: "bg-blue-400/10" },
-    { name: "Estimated Revenue", value: `₹${totalRevenue > 0 ? formatNum(totalRevenue) : "0"}`, change: totalRevenue > 0 ? "+18%" : "-", icon: DollarSign, color: "text-green-400", bg: "bg-green-400/10" },
-    { name: "Global Rank", value: totalStreams > 0 ? "#1,420" : "-", change: totalStreams > 0 ? "Top 5%" : "-", icon: TrendingUp, color: "text-secondary", bg: "bg-secondary/10" },
+  const stats: { name: string; value: string; change: string; icon: RealIconName; color: string; bg: string }[] = [
+    { name: "Total Streams", value: totalStreams > 0 ? formatNum(totalStreams) : "0", change: totalStreams > 0 ? "+12%" : "-", icon: "headphones", color: "text-primary", bg: "bg-primary/10" },
+    { name: "Monthly Listeners", value: monthlyListeners > 0 ? formatNum(monthlyListeners) : "0", change: monthlyListeners > 0 ? "+5%" : "-", icon: "users", color: "text-blue-400", bg: "bg-blue-400/10" },
+    { name: "Estimated Revenue", value: `₹${totalRevenue > 0 ? formatNum(totalRevenue) : "0"}`, change: totalRevenue > 0 ? "+18%" : "-", icon: "payout", color: "text-green-400", bg: "bg-green-400/10" },
+    { name: "Global Rank", value: totalStreams > 0 ? "#1,420" : "-", change: totalStreams > 0 ? "Top 5%" : "-", icon: "chart", color: "text-secondary", bg: "bg-secondary/10" },
   ];
 
   return (
@@ -100,7 +91,7 @@ export default async function ArtistDashboardPage() {
           <div key={stat.name} className="glass p-6 rounded-3xl border border-white/5 space-y-4 hover:border-white/10 transition-all group">
             <div className="flex items-center justify-between">
               <div className={`p-3 rounded-2xl ${stat.bg} group-hover:scale-110 transition-transform`}>
-                <stat.icon className={`w-5 h-5 ${stat.color}`} />
+                <RealIcon name={stat.icon} size={20} />
               </div>
               <span className={`text-[10px] font-black px-2 py-1 rounded-md bg-white/5 ${stat.color}`}>{stat.change}</span>
             </div>
@@ -117,7 +108,7 @@ export default async function ArtistDashboardPage() {
         <div className="lg:col-span-2 space-y-6">
           <div className="flex items-center justify-between">
              <h2 className="text-xl font-bold text-white flex items-center gap-2 italic">
-                <TrendingUp className="w-5 h-5 text-primary" /> Streaming Analytics
+                <RealIcon name="chart" size={20} /> Streaming Analytics
              </h2>
              <div className="flex items-center gap-2 bg-white/5 p-1 rounded-lg border border-white/5">
                 <button className="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest bg-white/10 rounded-md">Weekly</button>
@@ -155,7 +146,9 @@ export default async function ArtistDashboardPage() {
                      {rel.coverArtUrl ? (
                         <img src={rel.coverArtUrl} alt={rel.title} className="w-full h-full object-cover" />
                      ) : (
-                        <Music className="w-6 h-6 text-white/10 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                           <RealIcon name="music" size={24} className="opacity-50" />
+                        </div>
                      )}
                   </div>
                   <div className="flex-grow min-w-0">
@@ -167,7 +160,9 @@ export default async function ArtistDashboardPage() {
                );
              }) : (
                <div className="glass p-8 rounded-[2rem] border border-white/5 text-center space-y-4">
-                  <Music className="w-10 h-10 text-white/5 mx-auto" />
+                  <div className="mx-auto flex justify-center">
+                     <RealIcon name="music" size={40} className="opacity-50" />
+                  </div>
                   <p className="text-xs font-bold text-white/20 italic">No releases found in your catalog.</p>
                   <Link href="/dashboard/artist/releases/new" className="inline-block text-[10px] font-black uppercase tracking-widest text-primary hover:underline">Distribute Music Now</Link>
                </div>

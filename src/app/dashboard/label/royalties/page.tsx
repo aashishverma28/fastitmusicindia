@@ -2,21 +2,11 @@ import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { 
-  DollarSign, 
-  TrendingUp, 
-  Files, 
-  Download, 
-  ArrowUpRight, 
-  Clock, 
-  CheckCircle2, 
-  History,
-  Building2,
-  Users
-} from "lucide-react";
+import { Download } from "lucide-react";
 import Link from "next/link";
 import { getUserBalance } from "@/lib/finances";
 import PayoutRequestButton from "@/components/artist/PayoutRequestButton"; // Reusable for labels too
+import { RealIcon, RealIconName } from "@/components/shared/RealIcon";
 
 export default async function LabelRoyaltiesPage() {
   const session = await getServerSession(authOptions);
@@ -32,11 +22,11 @@ export default async function LabelRoyaltiesPage() {
     orderBy: { requestedAt: "desc" }
   });
 
-  const stats = [
-    { name: "Current Balance", value: `₹${balanceInfo.currentBalance.toLocaleString()}`, icon: DollarSign, color: "text-secondary", bg: "bg-secondary/20" },
-    { name: "Total Generated", value: `₹${balanceInfo.totalRevenue.toLocaleString()}`, icon: TrendingUp, color: "text-primary", bg: "bg-primary/20" },
-    { name: "Commission Payouts", value: `₹${balanceInfo.completedPayouts.toLocaleString()}`, icon: Building2, color: "text-blue-400", bg: "bg-blue-400/20" },
-    { name: "Pending Settlement", value: `₹${balanceInfo.pendingPayouts.toLocaleString()}`, icon: Clock, color: "text-yellow-500", bg: "bg-yellow-500/20" },
+  const stats: { name: string; value: string; icon: RealIconName; color: string; bg: string }[] = [
+    { name: "Current Balance", value: `₹${balanceInfo.currentBalance.toLocaleString()}`, icon: "payout", color: "text-secondary", bg: "bg-secondary/20" },
+    { name: "Total Generated", value: `₹${balanceInfo.totalRevenue.toLocaleString()}`, icon: "chart", color: "text-primary", bg: "bg-primary/20" },
+    { name: "Commission Payouts", value: `₹${balanceInfo.completedPayouts.toLocaleString()}`, icon: "label", color: "text-blue-400", bg: "bg-blue-400/20" },
+    { name: "Pending Settlement", value: `₹${balanceInfo.pendingPayouts.toLocaleString()}`, icon: "clock", color: "text-yellow-500", bg: "bg-yellow-500/20" },
   ];
 
   return (
@@ -55,7 +45,7 @@ export default async function LabelRoyaltiesPage() {
           <div key={stat.name} className="glass p-8 rounded-[2.5rem] border border-white/5 space-y-4 shadow-2xl shadow-black">
              <div className="flex items-center justify-between">
                 <div className={`p-4 rounded-2xl ${stat.bg}`}>
-                   <stat.icon className={`w-6 h-6 ${stat.color}`} />
+                   <RealIcon name={stat.icon} size={24} />
                 </div>
                 <div className="w-1.5 h-1.5 rounded-full bg-white/5"></div>
              </div>
@@ -72,10 +62,10 @@ export default async function LabelRoyaltiesPage() {
           <div className="lg:col-span-12 xl:col-span-8 space-y-6">
              <div className="flex items-center justify-between px-2">
                 <h2 className="text-xl font-bold text-white flex items-center gap-3">
-                   <Files className="w-5 h-5 text-secondary" /> Financial Statements
+                   <RealIcon name="file" size={20} /> Financial Statements
                 </h2>
                 <div className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-xl border border-white/5 text-[10px] font-black uppercase tracking-widest text-white/40">
-                   <Calendar className="w-4 h-4" /> Statements Archive
+                   <RealIcon name="calendar" size={16} /> Statements Archive
                 </div>
              </div>
  
@@ -121,7 +111,7 @@ export default async function LabelRoyaltiesPage() {
                 ) : (
                   <div className="p-20 text-center space-y-4">
                     <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto">
-                      <Files className="w-8 h-8 text-white/20" />
+                      <RealIcon name="file" size={32} className="opacity-70" />
                     </div>
                     <div className="space-y-1">
                       <p className="text-white font-bold italic tracking-tight">No Statements Yet</p>
@@ -152,7 +142,7 @@ export default async function LabelRoyaltiesPage() {
                <div className="space-y-6">
                   <div className="flex gap-4 group">
                      <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-secondary/20 transition-all">
-                        <History className="w-5 h-5 text-white/40 group-hover:text-secondary" />
+                        <RealIcon name="clock" size={20} />
                      </div>
                      <div className="space-y-1 cursor-pointer">
                         <p className="text-xs font-black text-white uppercase tracking-tighter">Payment Archive</p>
@@ -161,7 +151,7 @@ export default async function LabelRoyaltiesPage() {
                   </div>
                   <div className="flex gap-4 group">
                      <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-primary/20 transition-all">
-                        <Files className="w-5 h-5 text-white/40 group-hover:text-primary" />
+                        <RealIcon name="file" size={20} />
                      </div>
                      <div className="space-y-1 cursor-pointer">
                         <p className="text-xs font-black text-white uppercase tracking-tighter">Tax Invoices</p>
@@ -175,6 +165,3 @@ export default async function LabelRoyaltiesPage() {
     </div>
   );
 }
-
-// Fixed missing import
-import { Calendar } from "lucide-react";

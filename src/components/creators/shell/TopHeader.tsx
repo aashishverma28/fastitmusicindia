@@ -2,16 +2,14 @@
 
 import { useMemo, useRef, useState, useEffect } from "react";
 import {
-  Bell,
   ChevronDown,
-  KeyRound,
-  Landmark,
   LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
 } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import type {
   CreatorAccountDTO,
   CreatorNotificationDTO,
@@ -245,7 +243,7 @@ export function TopHeader({
               color: "#ffffff",
             }}
           >
-            <Bell className="w-4 h-4" />
+            <RealIcon name="bell" size={16} />
             {unreadCount > 0 && (
               <span
                 className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-black flex items-center justify-center"
@@ -438,7 +436,7 @@ export function TopHeader({
                 className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer"
                 style={{ color: "rgba(255,255,255,0.82)" }}
               >
-                <Landmark className="w-4 h-4" style={{ color: "#ffc301" }} />
+                <RealIcon name="payout" size={16} />
                 <span>KYC &amp; Bank Settings</span>
               </button>
 
@@ -451,7 +449,7 @@ export function TopHeader({
                 className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer"
                 style={{ color: "rgba(255,255,255,0.82)" }}
               >
-                <KeyRound className="w-4 h-4" style={{ color: "#00b0fc" }} />
+                <RealIcon name="key" size={16} />
                 <span>Change Password</span>
               </button>
 

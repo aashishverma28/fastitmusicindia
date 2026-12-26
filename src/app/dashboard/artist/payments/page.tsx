@@ -3,23 +3,10 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getUserBalance } from "@/lib/finances";
-import { 
-  DollarSign, 
-  TrendingUp, 
-  ArrowUpRight, 
-  Clock, 
-  CheckCircle2, 
-  XCircle,
-  CreditCard,
-  Building2,
-  AlertCircle,
-  ArrowDownCircle,
-  History,
-  ShieldCheck
-} from "lucide-react";
 import Link from "next/link";
 import PayoutRequestButton from "@/components/artist/PayoutRequestButton";
 import EmptyState from "@/components/shared/EmptyState";
+import { RealIcon, RealIconName } from "@/components/shared/RealIcon";
 
 export default async function ArtistPaymentsPage() {
   const session = await getServerSession(authOptions);
@@ -35,11 +22,11 @@ export default async function ArtistPaymentsPage() {
     orderBy: { requestedAt: "desc" }
   });
 
-  const cards = [
-    { name: "Available Balance", value: `₹${balanceInfo.currentBalance.toLocaleString()}`, icon: DollarSign, color: "text-primary", bg: "bg-primary/20 shadow-[0_0_30px_rgba(255,136,182,0.1)]" },
-    { name: "Lifetime Earnings", value: `₹${balanceInfo.totalRevenue.toLocaleString()}`, icon: TrendingUp, color: "text-blue-400", bg: "bg-blue-400/20" },
-    { name: "Withdrawn Total", value: `₹${balanceInfo.completedPayouts.toLocaleString()}`, icon: ArrowDownCircle, color: "text-green-400", bg: "bg-green-400/20" },
-    { name: "Pending Process", value: `₹${balanceInfo.pendingPayouts.toLocaleString()}`, icon: Clock, color: "text-yellow-500", bg: "bg-yellow-500/20" },
+  const cards: { name: string; value: string; icon: RealIconName; color: string; bg: string }[] = [
+    { name: "Available Balance", value: `₹${balanceInfo.currentBalance.toLocaleString()}`, icon: "payout", color: "text-primary", bg: "bg-primary/20 shadow-[0_0_30px_rgba(255,136,182,0.1)]" },
+    { name: "Lifetime Earnings", value: `₹${balanceInfo.totalRevenue.toLocaleString()}`, icon: "chart", color: "text-blue-400", bg: "bg-blue-400/20" },
+    { name: "Withdrawn Total", value: `₹${balanceInfo.completedPayouts.toLocaleString()}`, icon: "check", color: "text-green-400", bg: "bg-green-400/20" },
+    { name: "Pending Process", value: `₹${balanceInfo.pendingPayouts.toLocaleString()}`, icon: "clock", color: "text-yellow-500", bg: "bg-yellow-500/20" },
   ];
 
   return (
@@ -58,7 +45,7 @@ export default async function ArtistPaymentsPage() {
           <div key={card.name} className={`glass p-8 rounded-[2rem] border border-white/5 space-y-4 hover:border-white/10 transition-all group`}>
              <div className="flex items-center justify-between">
                 <div className={`p-4 rounded-2xl ${card.bg}`}>
-                   <card.icon className={`w-6 h-6 ${card.color}`} />
+                   <RealIcon name={card.icon} size={24} />
                 </div>
                 <div className="w-2 h-2 rounded-full bg-white/10 group-hover:bg-primary transition-colors"></div>
              </div>
@@ -75,13 +62,13 @@ export default async function ArtistPaymentsPage() {
         <div className="lg:col-span-2 space-y-6">
            <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold text-white flex items-center gap-3 italic">
-                 <History className="w-5 h-5 text-primary" /> Transaction History
+                 <RealIcon name="clock" size={20} /> Transaction History
               </h2>
            </div>
 
            {payments.length === 0 ? (
              <EmptyState 
-                icon={History}
+                iconName="clock"
                 title="No Transactions"
                 description="Your financial ledger is clear. Transactions will appear here once you initiate a payout protocol."
              />
@@ -106,7 +93,7 @@ export default async function ArtistPaymentsPage() {
                               </td>
                               <td className="px-8 py-5">
                                  <div className="flex items-center gap-2 text-white/60">
-                                    {p.method === "bank" ? <Building2 className="w-4 h-4" /> : <CreditCard className="w-4 h-4" />}
+                                    <RealIcon name={p.method === "bank" ? "label" : "payout"} size={16} />
                                     <span className="text-xs font-bold uppercase tracking-widest">{p.method}</span>
                                   </div>
                               </td>
@@ -137,12 +124,12 @@ export default async function ArtistPaymentsPage() {
            <div className="glass p-8 rounded-[2.5rem] border border-white/5 space-y-8">
               <div className="space-y-6">
                  {[
-                    { t: "Minimum Threshold", d: "You must reach ₹1,000 to initiate a payout request.", icon: CheckCircle2 },
-                    { t: "Processing Time", d: "Standard bank transfers take 3-5 business days to clear.", icon: Clock },
-                    { t: "Account Verification", d: "Payouts are only sent to verified bank accounts in your profile.", icon: ShieldCheck }
+                    { t: "Minimum Threshold", d: "You must reach ₹1,000 to initiate a payout request.", icon: "check" as RealIconName },
+                    { t: "Processing Time", d: "Standard bank transfers take 3-5 business days to clear.", icon: "clock" as RealIconName },
+                    { t: "Account Verification", d: "Payouts are only sent to verified bank accounts in your profile.", icon: "shield" as RealIconName }
                  ].map((rule) => (
                     <div key={rule.t} className="flex gap-4">
-                       <rule.icon className="w-5 h-5 text-primary flex-shrink-0" />
+                       <RealIcon name={rule.icon} size={20} className="shrink-0 mt-0.5" />
                        <div className="space-y-1">
                           <p className="text-xs font-black text-white uppercase tracking-tighter">{rule.t}</p>
                           <p className="text-xs text-white/40 font-sans leading-relaxed">{rule.d}</p>

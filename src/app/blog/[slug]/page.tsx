@@ -4,7 +4,8 @@ import { use } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft, Calendar, Clock, Share2, Facebook, Twitter, Link as LinkIcon, User } from "lucide-react";
+import { ArrowLeft, Share2, Facebook } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import { MOCK_BLOGS } from "@/data/mock";
 import { notFound } from "next/navigation";
 
@@ -40,8 +41,8 @@ export default function BlogPostReader({ params }: { params: Promise<{ slug: str
                 {post.category}
               </span>
               <div className="flex items-center gap-6 text-white/30 text-xs font-bold uppercase tracking-widest">
-                <span className="flex items-center gap-2"><Calendar className="w-4 h-4" /> {post.date}</span>
-                <span className="flex items-center gap-2"><Clock className="w-4 h-4" /> 8 min read</span>
+                <span className="flex items-center gap-2"><RealIcon name="calendar" size={16} /> {post.date}</span>
+                <span className="flex items-center gap-2"><RealIcon name="clock" size={16} /> 8 min read</span>
               </div>
             </div>
 
@@ -51,7 +52,7 @@ export default function BlogPostReader({ params }: { params: Promise<{ slug: str
 
             <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/5 inline-flex">
               <div className="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center border border-white/10 overflow-hidden">
-                <User className="w-6 h-6 text-white/40" />
+                <RealIcon name="user" size={22} />
               </div>
               <div>
                 <p className="text-white font-bold text-sm">Editorial Team</p>
@@ -114,10 +115,10 @@ export default function BlogPostReader({ params }: { params: Promise<{ slug: str
                       <Facebook className="w-4 h-4" />
                    </button>
                    <button className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-all text-white/40 hover:text-white border border-white/5">
-                      <Twitter className="w-4 h-4" />
+                      <RealIcon name="x" size={15} />
                    </button>
                    <button className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-all text-white/40 hover:text-white border border-white/5">
-                      <LinkIcon className="w-4 h-4" />
+                      <RealIcon name="link" size={16} />
                    </button>
                 </div>
              </div>

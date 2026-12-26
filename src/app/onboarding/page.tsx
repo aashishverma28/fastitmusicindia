@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { RealIcon, RealIconName } from "@/components/shared/RealIcon";
 
 export default function OnboardingPage() {
   const [step, setStep] = useState(1);
@@ -52,10 +53,10 @@ export default function OnboardingPage() {
     }
   };
 
-  const steps = [
-    { title: "Personalize", icon: User },
-    { title: "Presence", icon: Sparkles },
-    { title: "Verification", icon: ShieldCheck }
+  const steps: { title: string; iconName: RealIconName }[] = [
+    { title: "Personalize", iconName: "user" },
+    { title: "Presence", iconName: "sparkles" },
+    { title: "Verification", iconName: "shield" }
   ];
 
   return (
@@ -70,7 +71,7 @@ export default function OnboardingPage() {
            {/* Header */}
            <div className="text-center space-y-4">
               <div className="inline-flex items-center gap-2 bg-primary/10 px-4 py-2 rounded-full border border-primary/20 mb-4">
-                 <Sparkles className="w-4 h-4 text-primary" />
+                 <RealIcon name="sparkles" size={18} />
                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">New Partner Onboarding</span>
               </div>
               <h1 className="text-5xl md:text-6xl font-black font-display text-white italic tracking-tighter">
@@ -91,7 +92,7 @@ export default function OnboardingPage() {
                       step === i + 1 ? "bg-black border-primary text-primary shadow-[0_0_20px_rgba(255,136,182,0.3)]" :
                       "bg-black border-white/10 text-white/20"
                    }`}>
-                      {step > i + 1 ? <CheckCircle2 className="w-6 h-6" /> : <s.icon className="w-5 h-5" />}
+                      {step > i + 1 ? <RealIcon name="check" size={24} /> : <RealIcon name={s.iconName} size={22} />}
                    </div>
                    <span className={`text-[10px] font-black uppercase tracking-widest ${step === i + 1 ? "text-white" : "text-white/20"}`}>{s.title}</span>
                 </div>
@@ -163,7 +164,7 @@ export default function OnboardingPage() {
                           <div className="space-y-2">
                              <label className="text-[10px] font-black uppercase tracking-widest text-white/20 ml-2">Instagram Profile URL</label>
                              <div className="relative">
-                                <Instagram className="absolute left-6 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
+                                <RealIcon name="instagram" size={18} className="absolute left-5 top-1/2 -translate-y-1/2" />
                                 <input 
                                  type="text" 
                                  className="w-full bg-black/40 border border-white/5 rounded-3xl py-5 pl-14 pr-8 text-white focus:border-pink-500/40 outline-none font-bold"
@@ -176,7 +177,7 @@ export default function OnboardingPage() {
                           <div className="space-y-2">
                              <label className="text-[10px] font-black uppercase tracking-widest text-white/20 ml-2">Spotify Artist Link</label>
                              <div className="relative">
-                                <Music className="absolute left-6 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
+                                <RealIcon name="spotify" size={18} className="absolute left-5 top-1/2 -translate-y-1/2" />
                                 <input 
                                  type="text" 
                                  className="w-full bg-black/40 border border-white/5 rounded-3xl py-5 pl-14 pr-8 text-white focus:border-green-500/40 outline-none font-bold"
@@ -191,7 +192,7 @@ export default function OnboardingPage() {
                           <div className="space-y-2">
                              <label className="text-[10px] font-black uppercase tracking-widest text-white/20 ml-2">YouTube Channel URL</label>
                              <div className="relative">
-                                <Youtube className="absolute left-6 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
+                                <RealIcon name="youtube" size={18} className="absolute left-5 top-1/2 -translate-y-1/2" />
                                 <input 
                                  type="text" 
                                  className="w-full bg-black/40 border border-white/5 rounded-3xl py-5 pl-14 pr-8 text-white focus:border-red-500/40 outline-none font-bold"
@@ -220,7 +221,7 @@ export default function OnboardingPage() {
                 <div className="max-w-xl mx-auto space-y-10 animate-in fade-in slide-in-from-bottom-4">
                    <div className="text-center space-y-6">
                       <div className="w-24 h-24 bg-primary/10 rounded-[2rem] mx-auto flex items-center justify-center shadow-[0_0_50px_rgba(255,136,182,0.1)] border-2 border-primary/20">
-                         <ShieldCheck className="w-12 h-12 text-primary" />
+                         <RealIcon name="shield" size={48} />
                       </div>
                       <h3 className="text-2xl font-black text-white italic">Almost <span className="text-primary">Live</span></h3>
                       <p className="text-[10px] text-white/30 font-black uppercase tracking-[0.2em] leading-relaxed">
@@ -233,7 +234,7 @@ export default function OnboardingPage() {
                         disabled={isSubmitting}
                         className="btn-gradient py-6 rounded-3xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 shadow-2xl shadow-primary/30"
                       >
-                         {isSubmitting ? <Loader2 className="w-6 h-6 animate-spin" /> : <><Sparkles className="w-6 h-6" /> Unlock Dashboard</>}
+                         {isSubmitting ? <Loader2 className="w-6 h-6 animate-spin" /> : <><RealIcon name="sparkles" size={22} /> Unlock Dashboard</>}
                       </button>
                       <button onClick={() => setStep(2)} className="py-4 text-[10px] font-black text-white/20 uppercase tracking-widest hover:text-white transition-colors">Adjust Profile Details</button>
                    </div>

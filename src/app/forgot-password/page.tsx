@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Mail, AlertCircle, CheckCircle2, Activity, ArrowLeft } from "lucide-react";
+import { Mail, AlertCircle, Activity, ArrowLeft } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import { useTheme } from "@/components/providers/ThemeProvider";
 
 export default function ForgotPasswordPage() {
@@ -81,7 +82,7 @@ export default function ForgotPasswordPage() {
               className="text-center space-y-6"
             >
               <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto">
-                <CheckCircle2 className="w-8 h-8 text-green-500" />
+                <RealIcon name="check" size={32} />
               </div>
               <p className="text-white/80 leading-relaxed">
                 {message}

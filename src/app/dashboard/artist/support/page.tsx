@@ -2,22 +2,10 @@ import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { 
-  LifeBuoy, 
-  MessageSquare, 
-  Clock, 
-  CheckCircle2, 
-  AlertCircle, 
-  Plus,
-  Search,
-  ChevronRight,
-  ShieldQuestion,
-  Headphones,
-  Bug
-} from "lucide-react";
-import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import SupportTicketList from "@/components/support/SupportTicketList";
 import NewTicketButton from "@/components/support/NewTicketButton";
+import { RealIcon, RealIconName } from "@/components/shared/RealIcon";
 
 export default async function ArtistSupportPage() {
   const session = await getServerSession(authOptions);
@@ -52,7 +40,7 @@ export default async function ArtistSupportPage() {
          <div className="lg:col-span-8 space-y-6">
             <div className="flex items-center justify-between px-2">
                <h2 className="text-xl font-bold text-white flex items-center gap-3 italic">
-                  <MessageSquare className="w-5 h-5 text-primary" /> My Conversations
+                  <RealIcon name="support" size={20} /> My Conversations
                </h2>
                <div className="bg-white/5 px-4 py-2 rounded-xl border border-white/5 text-[10px] font-black uppercase tracking-widest text-white/40">
                   {tickets.length} Saved Requests
@@ -81,12 +69,12 @@ export default async function ArtistSupportPage() {
 
                <div className="grid grid-cols-1 gap-4">
                   {[
-                    { t: "Legal Assistance", icon: ShieldQuestion, color: "text-blue-400" },
-                    { t: "Platform Support", icon: Headphones, color: "text-secondary" },
-                    { t: "Bug Reporting", icon: Bug, color: "text-primary" }
+                    { t: "Legal Assistance", icon: "shield" as RealIconName },
+                    { t: "Platform Support", icon: "headphones" as RealIconName },
+                    { t: "Bug Reporting", icon: "zap" as RealIconName }
                   ].map((cat) => (
                     <div key={cat.t} className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 hover:bg-white/10 transition-all cursor-pointer border border-transparent hover:border-white/5">
-                       <cat.icon className={`w-5 h-5 ${cat.color}`} />
+                       <RealIcon name={cat.icon} size={20} />
                        <span className="text-[10px] font-black text-white uppercase tracking-widest">{cat.t}</span>
                     </div>
                   ))}
@@ -95,7 +83,7 @@ export default async function ArtistSupportPage() {
 
             <div className="bg-gradient-to-br from-primary/10 to-transparent p-8 rounded-[2.5rem] border border-white/5 space-y-4">
                <div className="w-12 h-12 bg-primary/20 rounded-2xl flex items-center justify-center">
-                  <LifeBuoy className="w-6 h-6 text-primary" />
+                  <RealIcon name="support" size={24} />
                </div>
                <h3 className="text-xl font-black text-white italic tracking-tighter uppercase">Premier Support</h3>
                <p className="text-xs text-white/40 font-sans leading-relaxed">

@@ -1,18 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { 
-  Mail, 
-  MessageSquare, 
-  MapPin, 
-  Headphones, 
-  Send, 
-  Clock, 
-  Globe,
-  Instagram,
-  Twitter,
-  Youtube
-} from "lucide-react";
+import { Send } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 export default function ContactPage() {
   const contactMethods = [
@@ -20,19 +10,19 @@ export default function ContactPage() {
       title: "General Support",
       description: "Distribution queries, metadata updates, and account help.",
       email: "support@fastitmusic.in",
-      icon: <Headphones className="w-6 h-6 text-primary" />,
+      icon: <RealIcon name="headphones" size={28} />,
     },
     {
       title: "Business & Partnerships",
       description: "For record labels, brands, and collaborative ventures.",
       email: "partners@fastitmusic.in",
-      icon: <Globe className="w-6 h-6 text-secondary" />,
+      icon: <RealIcon name="globe" size={28} />,
     },
     {
       title: "Legal & DMCA",
       description: "Copyright infringement and legal documentation.",
       email: "legal@fastitmusic.in",
-      icon: <MapPin className="w-6 h-6 text-blue-400" />,
+      icon: <RealIcon name="shield" size={28} />,
     }
   ];
 
@@ -146,26 +136,26 @@ export default function ContactPage() {
             <div className="space-y-8">
               <h2 className="text-3xl font-black font-display text-white">Connect with the Lab</h2>
               <div className="flex gap-4">
-                 <a href="#" className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center text-white/40 hover:text-primary hover:bg-primary/5 border border-white/5 transition-all">
-                    <Instagram className="w-8 h-8" />
+                 <a href="https://instagram.com/fastitmusicindia" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center hover:bg-primary/10 border border-white/10 hover:scale-105 transition-all">
+                    <RealIcon name="instagram" size={28} />
                  </a>
-                 <a href="#" className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center text-white/40 hover:text-sky-400 hover:bg-sky-400/5 border border-white/5 transition-all">
-                    <Twitter className="w-8 h-8" />
+                 <a href="https://x.com/fastitmusicind" target="_blank" rel="noopener noreferrer" aria-label="X" className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center hover:bg-sky-400/10 border border-white/10 hover:scale-105 transition-all">
+                    <RealIcon name="x" size={24} />
                  </a>
-                 <a href="#" className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center text-white/40 hover:text-red-500 hover:bg-red-500/5 border border-white/5 transition-all">
-                    <Youtube className="w-8 h-8" />
+                 <a href="https://www.youtube.com/@FastitMusicIndia?sub_confirmation=1" target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center hover:bg-red-500/10 border border-white/10 hover:scale-105 transition-all">
+                    <RealIcon name="youtube" size={30} />
                  </a>
               </div>
             </div>
 
             <div className="p-8 glass bg-secondary/5 border border-secondary/10 rounded-3xl">
                <div className="flex gap-4">
-                  <Clock className="w-6 h-6 text-secondary flex-shrink-0" />
+                  <RealIcon name="clock" size={28} />
                   <div className="space-y-2">
                     <p className="text-white font-bold">Standard Support Hours</p>
                     <p className="text-white/50 text-sm font-sans">Monday — Friday: 10:00 AM - 6:00 PM IST</p>
                     <p className="text-secondary text-[10px] font-black uppercase tracking-widest pt-2 flex items-center gap-2">
-                      <MessageSquare className="w-3 h-3" /> 24/7 Human support for urgent metadata issues
+                      <RealIcon name="support" size={14} /> 24/7 Human support for urgent metadata issues
                     </p>
                   </div>
                </div>

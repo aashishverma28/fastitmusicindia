@@ -5,12 +5,8 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
-  Disc3,
-  FolderKanban,
-  IndianRupee,
-  Radio,
-  Wallet,
 } from "lucide-react";
+import { RealIcon, RealIconName } from "@/components/shared/RealIcon";
 import { formatINR, formatShortDate } from "@/data/creators/formatters";
 import type {
   CreatorAccountDTO,
@@ -29,11 +25,18 @@ export function OverviewModule({
   overview,
   onSelectTab,
 }: OverviewModuleProps) {
-  const kpiCards = [
+  const kpiCards: {
+    label: string;
+    value: string;
+    icon: RealIconName;
+    accent: string;
+    bg: string;
+    hint: string;
+  }[] = [
     {
       label: "Lifetime Royalties Earned",
       value: formatINR(overview.kpis.lifetimeRoyaltiesInr),
-      icon: IndianRupee,
+      icon: "payout",
       accent: "#f00a88",
       bg: "rgba(240, 10, 136, 0.14)",
       hint: "Gross verified INR",
@@ -41,7 +44,7 @@ export function OverviewModule({
     {
       label: "Payable Balance",
       value: formatINR(overview.kpis.payableBalanceInr),
-      icon: Wallet,
+      icon: "chart",
       accent: "#ffc301",
       bg: "rgba(255, 195, 1, 0.14)",
       hint: "Min. ₹1,000 for payout",
@@ -49,7 +52,7 @@ export function OverviewModule({
     {
       label: "Active Projects",
       value: String(overview.kpis.activeProjects),
-      icon: FolderKanban,
+      icon: "sliders",
       accent: "#00b0fc",
       bg: "rgba(0, 176, 252, 0.14)",
       hint: "Production & mastering",
@@ -57,7 +60,7 @@ export function OverviewModule({
     {
       label: "Live Releases",
       value: String(overview.kpis.liveReleases),
-      icon: Radio,
+      icon: "disc",
       accent: "#10b981",
       bg: "rgba(16, 185, 129, 0.14)",
       hint: "Distributed on DSPs",
@@ -92,7 +95,7 @@ export function OverviewModule({
           onClick={() => onSelectTab("catalog")}
           className="cp-btn-gradient px-5 py-2.5 rounded-xl text-xs inline-flex items-center gap-2 self-start md:self-auto cursor-pointer"
         >
-          <Disc3 className="w-4 h-4" />
+          <RealIcon name="disc" size={16} />
           <span>View Catalog</span>
         </button>
       </div>
@@ -100,7 +103,6 @@ export function OverviewModule({
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
         {kpiCards.map((card) => {
-          const Icon = card.icon;
           return (
             <div
               key={card.label}
@@ -111,7 +113,7 @@ export function OverviewModule({
                   className="p-3 rounded-2xl"
                   style={{ backgroundColor: card.bg }}
                 >
-                  <Icon className="w-5 h-5" style={{ color: card.accent }} />
+                  <RealIcon name={card.icon} size={22} />
                 </div>
                 <span
                   className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-md"

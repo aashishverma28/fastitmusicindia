@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { User, Building2, CheckCircle2, ArrowRight, ShieldCheck, Music2, Globe, BarChart3 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 export default function ApplyPage() {
   const containerVariants = {
@@ -20,7 +21,7 @@ export default function ApplyPage() {
       title: "Artist Portal",
       type: "ARTIST",
       href: "/apply/artist",
-      icon: <User className="w-12 h-12 text-primary" />,
+      icon: <RealIcon name="mic" size={48} />,
       description: "For individual artists, bands, and solo performers looking to distribute their music worldwide.",
       features: [
         "Global distribution to 150+ platforms",
@@ -36,7 +37,7 @@ export default function ApplyPage() {
       title: "Record Label Portal",
       type: "LABEL",
       href: "/apply/label",
-      icon: <Building2 className="w-12 h-12 text-secondary" />,
+      icon: <RealIcon name="label" size={48} />,
       description: "For established music labels managing multiple artists and large catalogs.",
       features: [
         "Unlimited artist sub-accounts",
@@ -98,7 +99,7 @@ export default function ApplyPage() {
                 <div className="space-y-4 mb-12">
                   {portal.features.map((feature, i) => (
                     <div key={i} className="flex items-center gap-3 text-foreground/80 font-sans">
-                      <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" />
+                      <RealIcon name="check" size={20} />
                       <span>{feature}</span>
                     </div>
                   ))}
@@ -124,17 +125,17 @@ export default function ApplyPage() {
           transition={{ delay: 0.8 }}
           className="mt-20 text-center space-y-4"
         >
-          <div className="flex justify-center gap-8 text-foreground/40">
+          <div className="flex justify-center flex-wrap gap-8 text-foreground/60">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5" />
+              <RealIcon name="shield" size={20} />
               <span className="text-sm">Verified Distribution</span>
             </div>
             <div className="flex items-center gap-2">
-              <Globe className="w-5 h-5" />
+              <RealIcon name="globe" size={20} />
               <span className="text-sm">150+ Platforms</span>
             </div>
             <div className="flex items-center gap-2">
-              <BarChart3 className="w-5 h-5" />
+              <RealIcon name="chart" size={20} />
               <span className="text-sm">90% Royalties</span>
             </div>
           </div>

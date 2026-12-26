@@ -5,17 +5,17 @@ import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { 
-  LayoutDashboard, Mic, AlbumIcon, ClipboardList, 
-  CreditCard, Settings, LogOut, Menu, X, Search, Bell 
+  LogOut, Menu, X, Search 
 } from "lucide-react";
+import { RealIcon, RealIconName } from "@/components/shared/RealIcon";
 
-const NAV_ITEMS = [
-  { label: "Overview",     icon: LayoutDashboard, href: "/dashboard/employee" },
-  { label: "Artists",      icon: Mic,             href: "/dashboard/employee/artists" },
-  { label: "Labels",       icon: AlbumIcon,       href: "/dashboard/employee/labels" },
-  { label: "Applications", icon: ClipboardList,   href: "/dashboard/employee/applications" },
-  { label: "Finance",      icon: CreditCard,      href: "/dashboard/employee/finance" },
-  { label: "Settings",     icon: Settings,        href: "/dashboard/employee/settings" },
+const NAV_ITEMS: { label: string; icon: RealIconName; href: string }[] = [
+  { label: "Overview",     icon: "home",      href: "/dashboard/employee" },
+  { label: "Artists",      icon: "mic",       href: "/dashboard/employee/artists" },
+  { label: "Labels",       icon: "label",     href: "/dashboard/employee/labels" },
+  { label: "Applications", icon: "file",      href: "/dashboard/employee/applications" },
+  { label: "Finance",      icon: "payout",    href: "/dashboard/employee/finance" },
+  { label: "Settings",     icon: "settings",  href: "/dashboard/employee/settings" },
 ];
 
 export default function EmployeeLayout({ children }: { children: React.ReactNode }) {
@@ -85,7 +85,7 @@ export default function EmployeeLayout({ children }: { children: React.ReactNode
                         ? "bg-gradient-to-r from-primary to-secondary border-transparent text-black shadow-md hover:scale-[1.01]"
                         : "border-transparent text-white/50 hover:text-white hover:bg-black/5 dark:hover:bg-white/5"
                     }`}>
-                <item.icon className="w-5 h-5 flex-shrink-0" />
+                <RealIcon name={item.icon} size={20} className="shrink-0" />
                 {item.label}
               </Link>
             );
@@ -123,7 +123,7 @@ export default function EmployeeLayout({ children }: { children: React.ReactNode
 
           <div className="flex items-center gap-4">
             <button className="p-2 rounded-full relative text-primary hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer">
-              <Bell className="w-4 h-4" />
+              <RealIcon name="bell" size={16} />
               <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-primary" />
             </button>
             <div className="flex items-center gap-3">

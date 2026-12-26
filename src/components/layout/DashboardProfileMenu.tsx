@@ -5,14 +5,10 @@ import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Building2,
-  CheckCircle2,
   ChevronRight,
-  LifeBuoy,
   LogOut,
-  Settings,
-  User,
 } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import { PROFILE_UPDATED_EVENT } from "@/lib/profile-utils";
 
 interface ProfileSummary {
@@ -195,7 +191,7 @@ export default function DashboardProfileMenu({
                   <p className="text-[11px] text-white/45 truncate font-mono">{summary.handle}</p>
                 )}
                 <div className={`mt-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[9px] font-black uppercase tracking-widest ${badgeColorClass}`}>
-                  <CheckCircle2 className="w-3 h-3" />
+                  <RealIcon name="check" size={12} />
                   <span>{statusLabel}</span>
                 </div>
               </div>
@@ -211,7 +207,7 @@ export default function DashboardProfileMenu({
               >
                 <div className="flex items-center gap-3">
                   <div className={`w-8 h-8 rounded-lg border flex items-center justify-center ${badgeColorClass}`}>
-                    {role === "ARTIST" ? <User className="w-4 h-4" /> : <Building2 className="w-4 h-4" />}
+                    <RealIcon name={role === "ARTIST" ? "user" : "label"} size={16} />
                   </div>
                   <div>
                     <p className="text-xs font-bold text-white">My Profile</p>
@@ -229,7 +225,7 @@ export default function DashboardProfileMenu({
               >
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-white/60 group-hover:text-white">
-                    <Settings className="w-4 h-4" />
+                    <RealIcon name="settings" size={16} />
                   </div>
                   <p className="text-xs font-bold text-white/80 group-hover:text-white">Account Settings</p>
                 </div>
@@ -245,7 +241,7 @@ export default function DashboardProfileMenu({
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-white/60 group-hover:text-white">
-                      <LifeBuoy className="w-4 h-4" />
+                      <RealIcon name="support" size={16} />
                     </div>
                     <p className="text-xs font-bold text-white/80 group-hover:text-white">Help &amp; Support</p>
                   </div>

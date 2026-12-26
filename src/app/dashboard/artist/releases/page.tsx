@@ -235,7 +235,7 @@ export default function ArtistReleasesPage() {
 
       {!isLoading && releases.length === 0 ? (
         <EmptyState
-          icon={Music}
+          iconName="music"
           title="Silence in the Studio"
           description="Your catalog is currently silent. Start your distribution journey by submitting your first masterpiece."
           action={{ label: "Distribute your first track", href: "/dashboard/artist/releases/new" }}

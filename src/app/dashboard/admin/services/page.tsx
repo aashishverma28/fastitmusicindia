@@ -5,12 +5,11 @@ import {
   AlertCircle,
   CheckCircle2,
   ExternalLink,
-  Link2,
   Loader2,
   Search,
-  Sparkles,
   X,
 } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import {
   SERVICE_STATUS_META,
   SERVICE_TYPE_META,
@@ -152,7 +151,7 @@ export default function AdminServicesPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-3">
-            <Sparkles className="w-3.5 h-3.5" /> Distribution Operations
+            <RealIcon name="sparkles" size={14} /> Distribution Operations
           </div>
           <h1 className="text-4xl font-black font-display text-white tracking-tighter italic">
             Profile Linking <span className="gradient-text">Services</span>
@@ -236,7 +235,9 @@ export default function AdminServicesPage() {
           </div>
         ) : filteredRequests.length === 0 ? (
           <div className="p-16 text-center space-y-2">
-            <Link2 className="w-10 h-10 text-white/15 mx-auto" />
+            <div className="mx-auto flex justify-center">
+              <RealIcon name="link" size={40} className="opacity-65" />
+            </div>
             <p className="text-sm font-bold text-white/60">No matching linking requests.</p>
           </div>
         ) : (

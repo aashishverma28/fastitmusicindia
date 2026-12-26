@@ -2,16 +2,14 @@
 
 import { useState, useEffect } from "react";
 import { 
-  Users, 
   Search, 
-  Filter, 
   ChevronRight, 
-  TrendingUp,
   UserPlus,
   Loader2
 } from "lucide-react";
 import Link from "next/link";
 import SignArtistModal from "@/components/dashboard/label/SignArtistModal";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 export default function LabelRosterPage() {
   const [artists, setArtists] = useState<any[]>([]);
@@ -120,7 +118,7 @@ export default function LabelRosterPage() {
                     </td>
                     <td className="px-8 py-6">
                       <div className="flex items-center gap-2">
-                         <TrendingUp className="w-4 h-4 text-green-400" />
+                         <RealIcon name="chart" size={16} />
                          <span className="text-sm font-black text-white italic">{formatNum(artist.streams)}</span>
                          <span className="text-[10px] font-bold text-white/20 uppercase tracking-tighter">Plays</span>
                       </div>
@@ -145,7 +143,7 @@ export default function LabelRosterPage() {
         ) : (
           <div className="py-32 text-center space-y-6 flex-grow flex flex-col items-center justify-center">
             <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mx-auto border border-white/5">
-              <Users className="w-10 h-10 text-white/10" />
+              <RealIcon name="users" size={40} className="opacity-65" />
             </div>
             <div className="space-y-2">
               <h3 className="text-2xl font-black text-white italic tracking-tighter">

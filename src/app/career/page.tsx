@@ -20,6 +20,7 @@ import {
   AlertTriangle
 } from "lucide-react";
 import { ScribbleUnderline, ScribbleUnderlineDouble, CurlyArrow, BadgeStamp } from "@/components/shared/Doodles";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 const FALLBACK_POSITIONS = [
   {
@@ -234,8 +235,8 @@ export default function CareerPage() {
         <section className="mb-32">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="neubrutalist-card-pink p-8 space-y-4">
-              <div className="w-12 h-12 bg-white/5 border border-white/10 flex items-center justify-center text-primary">
-                <Code className="w-6 h-6" />
+              <div className="w-12 h-12 bg-white/5 border border-white/10 flex items-center justify-center">
+                <RealIcon name="zap" size={28} />
               </div>
               <h3 className="text-2xl font-black font-display text-white">Music + Tech</h3>
               <p className="text-white/50 text-sm font-medium font-sans leading-relaxed">
@@ -243,8 +244,8 @@ export default function CareerPage() {
               </p>
             </div>
             <div className="neubrutalist-card-yellow p-8 space-y-4">
-              <div className="w-12 h-12 bg-white/5 border border-white/10 flex items-center justify-center text-secondary">
-                <Users className="w-6 h-6" />
+              <div className="w-12 h-12 bg-white/5 border border-white/10 flex items-center justify-center">
+                <RealIcon name="users" size={28} />
               </div>
               <h3 className="text-2xl font-black font-display text-white">Creator First</h3>
               <p className="text-white/50 text-sm font-medium font-sans leading-relaxed">
@@ -252,8 +253,8 @@ export default function CareerPage() {
               </p>
             </div>
             <div className="neubrutalist-card-blue p-8 space-y-4">
-              <div className="w-12 h-12 bg-white/5 border border-white/10 flex items-center justify-center text-[#00b0fc]">
-                <Globe className="w-6 h-6" />
+              <div className="w-12 h-12 bg-white/5 border border-white/10 flex items-center justify-center">
+                <RealIcon name="globe" size={28} />
               </div>
               <h3 className="text-2xl font-black font-display text-white">Remote & Flexible</h3>
               <p className="text-white/50 text-sm font-medium font-sans leading-relaxed">
@@ -495,7 +496,9 @@ export default function CareerPage() {
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
               className="relative w-full max-w-md bg-[#111113] p-8 text-center border-3 border-white shadow-[8px_8px_0px_0px_#ffd709] z-10 rounded-none"
             >
-              <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-6" />
+              <div className="mb-6 flex justify-center">
+                <RealIcon name="check" size={64} />
+              </div>
               <h3 className="text-2xl font-black font-display text-white mb-3">Application Received!</h3>
               <p className="text-white/60 text-sm font-sans mb-8 leading-relaxed">
                 Thank you for applying to Fastit Music India. We have received your pitch and will review your portfolio details shortly.

@@ -2,16 +2,9 @@ import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { 
-  Users, 
-  Music, 
-  FileCheck, 
-  TrendingUp, 
-  ArrowUpRight, 
-  Clock,
-  ExternalLink
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { RealIcon, RealIconName } from "@/components/shared/RealIcon";
 
 export default async function AdminDashboardPage() {
   const session = await getServerSession(authOptions);
@@ -31,11 +24,11 @@ export default async function AdminDashboardPage() {
     })
   ]);
 
-  const stats = [
-    { name: "Total Users", value: userCount.toString(), icon: Users, color: "text-blue-400", bg: "bg-blue-400/10" },
-    { name: "Live Releases", value: releaseCount.toString(), icon: Music, color: "text-primary", bg: "bg-primary/10" },
-    { name: "New Applications", value: appCount.toString(), icon: FileCheck, color: "text-secondary", bg: "bg-secondary/10" },
-    { name: "System Uptime", value: "99.9%", icon: TrendingUp, color: "text-green-400", bg: "bg-green-400/10" },
+  const stats: { name: string; value: string; icon: RealIconName; color: string; bg: string }[] = [
+    { name: "Total Users", value: userCount.toString(), icon: "users", color: "text-blue-400", bg: "bg-blue-400/10" },
+    { name: "Live Releases", value: releaseCount.toString(), icon: "music", color: "text-primary", bg: "bg-primary/10" },
+    { name: "New Applications", value: appCount.toString(), icon: "file", color: "text-secondary", bg: "bg-secondary/10" },
+    { name: "System Uptime", value: "99.9%", icon: "chart", color: "text-green-400", bg: "bg-green-400/10" },
   ];
 
   return (
@@ -51,7 +44,7 @@ export default async function AdminDashboardPage() {
           <div key={stat.name} className="glass p-6 rounded-3xl border border-white/5 space-y-4">
             <div className="flex items-center justify-between">
               <div className={`p-3 rounded-2xl ${stat.bg}`}>
-                <stat.icon className={`w-6 h-6 ${stat.color}`} />
+                <RealIcon name={stat.icon} size={24} />
               </div>
               <span className="text-[10px] font-black uppercase tracking-widest text-white/20">Updated Now</span>
             </div>
@@ -68,7 +61,7 @@ export default async function AdminDashboardPage() {
         <div className="lg:col-span-2 space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold text-white flex items-center gap-2">
-               <Clock className="w-5 h-5 text-primary" /> Recent Applications
+               <RealIcon name="clock" size={20} /> Recent Applications
             </h2>
             <Link href="/dashboard/admin/applications" className="text-xs font-bold text-primary hover:underline">
                View All
@@ -147,8 +140,8 @@ export default async function AdminDashboardPage() {
            </div>
 
            <div className="bg-gradient-to-br from-primary/20 to-secondary/20 p-8 rounded-[2rem] border border-white/10 space-y-4 relative overflow-hidden group">
-              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                 <FileCheck className="w-24 h-24" />
+              <div className="absolute top-0 right-0 p-4 opacity-15 group-hover:opacity-25 transition-opacity">
+                 <RealIcon name="file" size={96} />
               </div>
               <h3 className="text-2xl font-black text-white tracking-tighter italic">Review Queue</h3>
               <p className="text-sm text-white/60 font-sans leading-relaxed">

@@ -253,7 +253,7 @@ export default function LabelCatalogPage() {
 
       {!isLoading && releases.length === 0 ? (
         <EmptyState 
-           icon={Music}
+           iconName="music"
            title="Empty Catalog"
            description="Your label's discography is currently empty. Start distributing music for your artists."
            action={{ label: "Start your first batch", href: "/dashboard/label/catalog/new" }}

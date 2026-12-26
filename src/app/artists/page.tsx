@@ -21,6 +21,7 @@ import {
 import { useSession } from "next-auth/react";
 import { uploadFile } from "@/lib/supabase";
 import { Disc } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import { ScribbleUnderline, ScribbleUnderlineDouble, CurlyArrow, BadgeStamp } from "@/components/shared/Doodles";
 
 export default function ArtistsPage() {
@@ -399,7 +400,7 @@ export default function ArtistsPage() {
                           : undefined
                       }
                     >
-                      <Users className="w-3.5 h-3.5 text-foreground/40 dark:text-white/25" />
+                      <RealIcon name="users" size={14} className="shrink-0 opacity-80" />
                       <span className="text-foreground/70 dark:text-white/45 text-xs font-mono">
                         {artist.followers === "0" || !artist.followers ? "0 fans" : `${artist.followers} fans`}
                       </span>
@@ -407,12 +408,12 @@ export default function ArtistsPage() {
                     <div className="flex gap-2">
                       {artist.instagramUrl && (
                         <a href={artist.instagramUrl} target="_blank" rel="noopener noreferrer" className="w-7 h-7 rounded-full bg-foreground/5 dark:bg-white/5 border border-foreground/15 dark:border-white/10 flex items-center justify-center text-foreground/60 dark:text-white/40 hover:text-secondary hover:border-secondary/50 transition-all">
-                          <Instagram className="w-3.5 h-3.5" />
+                          <RealIcon name="instagram" size={14} />
                         </a>
                       )}
                       {artist.spotifyUrl && (
                         <a href={artist.spotifyUrl} target="_blank" rel="noopener noreferrer" className="w-7 h-7 rounded-full bg-foreground/5 dark:bg-white/5 border border-foreground/15 dark:border-white/10 flex items-center justify-center text-foreground/60 dark:text-white/40 hover:text-primary hover:border-primary/50 transition-all">
-                          <Disc className="w-3.5 h-3.5" />
+                          <RealIcon name="spotify" size={14} />
                         </a>
                       )}
                     </div>
@@ -420,7 +421,7 @@ export default function ArtistsPage() {
                       href={`/artists/${artist.slug}`}
                       className="w-7 h-7 rounded-full border border-foreground/15 dark:border-white/10 flex items-center justify-center text-foreground/60 dark:text-white/40 hover:text-secondary hover:border-secondary/50 transition-all"
                     >
-                      <Music className="w-3.5 h-3.5" />
+                      <RealIcon name="music" size={14} />
                     </Link>
                   </div>
                 </motion.div>
@@ -429,7 +430,9 @@ export default function ArtistsPage() {
           </motion.div>
         ) : (
           <div className="py-40 text-center space-y-4">
-            <Users className="w-16 h-16 text-foreground/20 dark:text-white/10 mx-auto" />
+            <div className="mx-auto flex justify-center">
+              <RealIcon name="users" size={64} className="opacity-70" />
+            </div>
             <h3 className="text-2xl font-display font-bold text-foreground/50 dark:text-white/40">No artists found in this category.</h3>
             <button 
               onClick={() => {setSearchQuery(""); setSelectedGenre("All")}}

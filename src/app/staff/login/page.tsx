@@ -5,7 +5,8 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Eye, EyeOff, Lock, Mail, AlertCircle, Activity, Music, Disc } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, AlertCircle, Activity, Music } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 export default function StaffLoginPage() {
   const router = useRouter();
@@ -74,7 +75,7 @@ export default function StaffLoginPage() {
             <div className="relative mb-4 group cursor-pointer">
               <div className="absolute inset-0 bg-[#ffc301]/30 rounded-full blur-md group-hover:bg-[#ffc301]/50 transition-all duration-300 scale-110" />
               <div className="w-16 h-16 rounded-full border-2 border-white/80 flex items-center justify-center bg-black/60 relative z-10">
-                <Disc className="w-8 h-8 text-[#ffc301] animate-spin" style={{ animationDuration: '8s' }} />
+                <RealIcon name="disc" size={34} className="animate-spin [animation-duration:8s]" />
               </div>
             </div>
 

@@ -5,16 +5,11 @@ import Link from "next/link";
 import {
   AlertCircle,
   CheckCircle2,
-  Disc,
   ExternalLink,
-  Instagram,
-  Link2,
   Loader2,
-  Music,
   Send,
-  Sparkles,
-  Users,
 } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import {
   SERVICE_STATUS_META,
   SERVICE_TYPE_META,
@@ -318,7 +313,7 @@ export default function ServicesPortalClient({ mode }: ServicesPortalClientProps
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-black uppercase tracking-widest text-white/60 mb-3">
-            <Sparkles className={`w-3.5 h-3.5 ${accentText}`} />
+            <RealIcon name="sparkles" size={14} />
             {isLabel ? "Label Distribution Services" : "Artist Distribution Services"}
           </div>
           <h1 className="text-4xl font-black font-display text-white tracking-tighter italic">
@@ -335,7 +330,7 @@ export default function ServicesPortalClient({ mode }: ServicesPortalClientProps
           href={isLabel ? "/dashboard/label/profile" : "/dashboard/artist/profile"}
           className="px-5 py-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-xs font-bold text-white/80 hover:text-white transition-all inline-flex items-center gap-2 self-start"
         >
-          <Link2 className={`w-4 h-4 ${accentText}`} />
+          <RealIcon name="link" size={16} />
           View Saved Profile Links
         </Link>
       </div>
@@ -345,7 +340,7 @@ export default function ServicesPortalClient({ mode }: ServicesPortalClientProps
         <div className="glass p-8 rounded-[2rem] border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-secondary/10 border border-secondary/20 flex items-center justify-center text-secondary shrink-0">
-              <Users className="w-6 h-6" />
+              <RealIcon name="users" size={24} />
             </div>
             <div>
               <h2 className="text-base font-black text-white">No Roster Artists Yet</h2>
@@ -370,7 +365,7 @@ export default function ServicesPortalClient({ mode }: ServicesPortalClientProps
           <div className="flex items-start justify-between gap-4 pb-5 border-b border-white/5">
             <div className="flex items-center gap-3.5">
               <div className="w-12 h-12 rounded-2xl bg-pink-500/15 border border-pink-500/30 flex items-center justify-center text-pink-400 shrink-0">
-                <Instagram className="w-6 h-6" />
+                <RealIcon name="instagram" size={24} />
               </div>
               <div>
                 <h2 className="text-xl font-black text-white italic">
@@ -535,7 +530,7 @@ export default function ServicesPortalClient({ mode }: ServicesPortalClientProps
           <div className="flex items-start justify-between gap-4 pb-5 border-b border-white/5">
             <div className="flex items-center gap-3.5">
               <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
-                <Music className="w-6 h-6" />
+                <RealIcon name="music" size={24} />
               </div>
               <div>
                 <h2 className="text-xl font-black text-white italic">
@@ -631,7 +626,7 @@ export default function ServicesPortalClient({ mode }: ServicesPortalClientProps
                           : "bg-black/30 border-white/10 text-white/45 hover:border-white/25"
                       }`}
                     >
-                      <Disc className="w-3.5 h-3.5" />
+                      <RealIcon name={platform === "Spotify" ? "spotify" : "apple-music"} size={16} />
                       {platform}
                     </button>
                   );
@@ -763,7 +758,9 @@ export default function ServicesPortalClient({ mode }: ServicesPortalClientProps
         <div className="p-6 md:p-8 space-y-4">
           {filteredRequests.length === 0 ? (
             <div className="py-12 text-center space-y-2">
-              <Link2 className="w-10 h-10 text-white/15 mx-auto" />
+              <div className="mx-auto flex justify-center">
+                <RealIcon name="link" size={40} className="opacity-65" />
+              </div>
               <p className="text-sm font-bold text-white/50">No service linking requests found.</p>
               <p className="text-xs text-white/30">
                 Submit an Instagram Reel Audio or Spotify / Apple Music linking request above.

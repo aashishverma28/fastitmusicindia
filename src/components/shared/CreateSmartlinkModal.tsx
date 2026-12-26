@@ -3,15 +3,14 @@
 import { useState } from "react";
 import {
   X,
-  Link2,
   Copy,
   Check,
   ExternalLink,
   Loader2,
   AlertCircle,
-  Sparkles,
   Save,
 } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import {
   EXTERNAL_SMARTLINK_CREATE_URL,
   isValidExternalSmartlinkUrl,
@@ -100,7 +99,7 @@ export default function CreateSmartlinkModal({
 
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-green-400">
-            <Sparkles className="w-3.5 h-3.5" /> Live Spotify Link Available
+            <RealIcon name="sparkles" size={14} /> Live Spotify Link Available
           </div>
           <h2 className="text-2xl font-black text-[var(--foreground)] italic">
             Create <span className="gradient-text">Smartlink</span>
@@ -160,7 +159,7 @@ export default function CreateSmartlinkModal({
             }}
             className="w-full btn-gradient py-4 px-5 rounded-xl text-black font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:scale-[1.01] transition-all"
           >
-            <Link2 className="w-4 h-4" />
+            <RealIcon name="link" size={16} />
             Continue on smartlink.fastitmusic.in
             <ExternalLink className="w-4 h-4" />
           </a>

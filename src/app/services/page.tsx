@@ -1,42 +1,44 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Globe2, Youtube, Play, TrendingUp, ShieldCheck, Headphones, BarChart3, Share2, Check, ArrowRight, Zap, Music4 } from "lucide-react";
+import { Check, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { ScribbleUnderline, ScribbleUnderlineDouble, CurlyArrow, BadgeStamp } from "@/components/shared/Doodles";
+import { ALL_DSP_PARTNERS } from "@/components/shared/DspPartnersSection";
+import { RealIcon } from "@/components/shared/RealIcon";
 
 export default function ServicesPage() {
   const mainServices = [
     {
       title: "Global Music Distribution",
       description: "Get your music on 150+ streaming platforms including Spotify, Apple Music, JioSaavn, Gaana, and Amazon Music in record time.",
-      icon: <Globe2 className="w-12 h-12 text-[#f00a88]" />,
+      icon: <RealIcon name="globe" size={44} />,
       features: ["Worldwide Reach", "High Quality Audio Support", "Metadata Optimization", "Fast Delivery"],
       cardStyle: "neubrutalist-card-pink"
     },
     {
       title: "YouTube Monetization",
       description: "Secure your music with Content ID and start earning revenue whenever your songs are used in any video across the platform.",
-      icon: <Youtube className="w-12 h-12 text-[#ffc301]" />,
+      icon: <RealIcon name="youtube" size={44} />,
       features: ["Content ID Protection", "Vevo Channel Support", "Official Artist Channel (OAC)", "Copyright Management"],
       cardStyle: "neubrutalist-card-yellow"
     },
     {
       title: "Live Analytics & Revenue",
       description: "Real-time streaming data at your fingertips. Track every stream, every cent, and every fan across the globe.",
-      icon: <BarChart3 className="w-12 h-12 text-[#00b0fc]" />,
+      icon: <RealIcon name="chart" size={44} />,
       features: ["Daily Streaming Stats", "Regional Data Breakdown", "Transparent Payouts", "Custom Reports"],
       cardStyle: "neubrutalist-card-blue"
     }
   ];
 
   const additionalServices = [
-    { title: "Playlist Pitching", icon: <Music4 className="w-6 h-6" /> },
-    { title: "Copyright Protection", icon: <ShieldCheck className="w-6 h-6" /> },
-    { title: "Marketing Support", icon: <TrendingUp className="w-6 h-6" /> },
-    { title: "Bulk Distribution", icon: <Zap className="w-6 h-6" /> },
-    { title: "Smart Links", icon: <Share2 className="w-6 h-6" /> },
-    { title: "24/7 Support", icon: <Headphones className="w-6 h-6" /> },
+    { title: "Playlist Pitching", icon: <RealIcon name="music" size={30} /> },
+    { title: "Copyright Protection", icon: <RealIcon name="shield" size={30} /> },
+    { title: "Marketing Support", icon: <RealIcon name="rocket" size={30} /> },
+    { title: "Bulk Distribution", icon: <RealIcon name="zap" size={30} /> },
+    { title: "Smart Links", icon: <RealIcon name="link" size={30} /> },
+    { title: "24/7 Support", icon: <RealIcon name="headphones" size={30} /> },
   ];
 
   return (
@@ -207,12 +209,41 @@ export default function ServicesPage() {
                     </button>
                  </div>
               </div>
-              <div className="grid grid-cols-3 gap-6 opacity-20 hover:opacity-40 transition-opacity duration-500">
-                 {[1,2,3,4,5,6,7,8,9].map((i) => (
-                    <div key={i} className="aspect-square bg-white/5 rounded-none flex items-center justify-center border border-white/10">
-                        <Play className="w-8 h-8 text-white/40" />
+              <div className="space-y-4">
+                <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                  {ALL_DSP_PARTNERS.map((partner) => (
+                    <div
+                      key={partner.name}
+                      className="flex flex-col items-center justify-center gap-2 p-3 border border-foreground/10 bg-transparent hover:border-foreground/35 hover:scale-105 transition-all duration-300 text-center"
+                    >
+                      <div className="flex items-center justify-center gap-1 h-9">
+                        {partner.logos.map((logo) => (
+                          <img
+                            key={logo.src}
+                            src={logo.src}
+                            alt={logo.alt}
+                            width={32}
+                            height={32}
+                            loading="lazy"
+                            className={`w-7 h-7 bg-transparent shrink-0 ${logo.className || "object-contain"}`}
+                          />
+                        ))}
+                      </div>
+                      <span className="font-display font-bold text-[11px] leading-tight text-foreground/85">
+                        {partner.name}
+                      </span>
                     </div>
-                 ))}
+                  ))}
+                </div>
+                <div className="flex items-center justify-between gap-3 px-4 py-2.5 border border-foreground/15 bg-transparent">
+                  <div className="flex items-center gap-2.5 text-foreground text-xs font-bold">
+                    <RealIcon name="phone" size={18} />
+                    <span>Caller Tune Distribution (CBRT) Included</span>
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-[#ffc301] shrink-0">
+                    150+ Stores
+                  </span>
+                </div>
               </div>
            </div>
         </section>

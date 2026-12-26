@@ -7,15 +7,9 @@ import { motion } from "framer-motion";
 import { 
   ArrowLeft, 
   Play, 
-  Calendar, 
-  Music, 
-  Globe, 
-  Disc, 
-  Mic2,
-  ListMusic,
   Loader2,
-  Headphones
 } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import { useAudioStore } from "@/lib/store/useAudioStore";
 import { notFound } from "next/navigation";
 
@@ -74,10 +68,10 @@ export default function ReleaseDetailPage({ params }: { params: Promise<{ slug: 
   };
 
   const streamingLinks = [
-    { name: "Spotify", url: release.spotifyUrl, icon: <Globe className="w-5 h-5" /> },
-    { name: "Apple Music", url: release.appleMusicUrl, icon: <Disc className="w-5 h-5" /> },
-    { name: "YouTube Music", url: release.ytMusicUrl, icon: <Mic2 className="w-5 h-5" /> },
-    { name: "JioSaavn", url: release.jioSaavnUrl, icon: <ListMusic className="w-5 h-5" /> },
+    { name: "Spotify", url: release.spotifyUrl, icon: <RealIcon name="spotify" size={24} /> },
+    { name: "Apple Music", url: release.appleMusicUrl, icon: <RealIcon name="apple-music" size={24} /> },
+    { name: "YouTube Music", url: release.ytMusicUrl, icon: <RealIcon name="youtube" size={24} /> },
+    { name: "JioSaavn", url: release.jioSaavnUrl, icon: <RealIcon name="music" size={24} /> },
   ].filter(link => link.url);
 
   const youtubeVideoId = getYouTubeId(release.youtubeUrl || release.audioUrl);
@@ -182,7 +176,7 @@ export default function ReleaseDetailPage({ params }: { params: Promise<{ slug: 
                     {release.genre}
                   </span>
                   <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-foreground/5 dark:bg-white/5 border border-foreground/15 dark:border-white/15 text-foreground/75 dark:text-zinc-300 text-xs font-bold uppercase tracking-wider">
-                    <Calendar className="w-3.5 h-3.5 text-primary" /> {new Date(release.releaseDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                    <RealIcon name="calendar" size={14} /> {new Date(release.releaseDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                   </div>
                </div>
                
@@ -198,7 +192,7 @@ export default function ReleaseDetailPage({ params }: { params: Promise<{ slug: 
             {/* Streaming Links */}
             <div className="space-y-5">
                <h3 className="text-xs font-black uppercase tracking-[0.2em] text-foreground/60 dark:text-zinc-400 flex items-center gap-2">
-                 <Headphones className="w-4 h-4 text-primary" /> Watch / Listen Now
+                 <RealIcon name="headphones" size={16} /> Watch / Listen Now
                </h3>
                <div className="grid grid-cols-2 gap-4">
                   {streamingLinks.length > 0 ? streamingLinks.map((link) => (

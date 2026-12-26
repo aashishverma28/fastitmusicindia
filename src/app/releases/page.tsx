@@ -14,6 +14,7 @@ import {
   Check,
   Upload
 } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import { useAudioStore } from "@/lib/store/useAudioStore";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -353,7 +354,9 @@ export default function ReleasesPage() {
           </motion.div>
         ) : (
           <div className="py-40 text-center space-y-4">
-            <X className="w-16 h-16 text-foreground/20 dark:text-white/10 mx-auto" />
+            <div className="mx-auto flex justify-center">
+              <RealIcon name="disc" size={64} className="opacity-70" />
+            </div>
             <h3 className="text-2xl font-display font-bold text-foreground/50 dark:text-white/40">No releases found matching your search.</h3>
             <button 
               onClick={() => {setSearchQuery(""); setSelectedGenre("All")}}

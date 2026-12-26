@@ -4,7 +4,8 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Calendar, Clock, ArrowRight, Tag, Search, Filter } from "lucide-react";
+import { ArrowRight, Tag, Search, Filter } from "lucide-react";
+import { RealIcon } from "@/components/shared/RealIcon";
 import { MOCK_BLOGS } from "@/data/mock";
 
 export default function BlogPage() {
@@ -68,8 +69,8 @@ export default function BlogPage() {
                </div>
                <div className="p-12 flex flex-col justify-center space-y-8 bg-black/40">
                   <div className="flex items-center gap-6 text-white/40 text-sm font-bold uppercase tracking-widest">
-                     <span className="flex items-center gap-2"><Calendar className="w-4 h-4" /> {featuredPost.date}</span>
-                     <span className="flex items-center gap-2"><Clock className="w-4 h-4" /> 8 min read</span>
+                     <span className="flex items-center gap-2"><RealIcon name="calendar" size={16} /> {featuredPost.date}</span>
+                     <span className="flex items-center gap-2"><RealIcon name="clock" size={16} /> 8 min read</span>
                   </div>
                   <h2 className="text-4xl md:text-5xl font-black font-display text-white tracking-tight leading-tight group-hover:text-primary transition-colors">
                     {featuredPost.title}

@@ -3,19 +3,12 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { 
-  Users, 
-  Music, 
-  TrendingUp, 
-  DollarSign, 
-  ArrowUpRight, 
-  Building2, 
   ChevronRight,
-  Headphones,
-  Globe,
   PieChart,
   PlusCircle
 } from "lucide-react";
 import Link from "next/link";
+import { RealIcon, RealIconName } from "@/components/shared/RealIcon";
 
 export default async function LabelDashboardPage() {
   const session = await getServerSession(authOptions);
@@ -57,11 +50,11 @@ export default async function LabelDashboardPage() {
     return n.toString();
   };
 
-  const stats = [
-    { name: "Total Roster", value: `${rosterCount} Artists`, icon: Users, color: "text-secondary", bg: "bg-secondary/10" },
-    { name: "Global Plays", value: totalStreams > 0 ? formatNum(totalStreams) : "0", icon: Headphones, color: "text-primary", bg: "bg-primary/10" },
-    { name: "Quarterly Revenue", value: `₹${totalRevenue > 0 ? formatNum(totalRevenue) : "0"}`, icon: DollarSign, color: "text-green-400", bg: "bg-green-400/10" },
-    { name: "Account Health", value: labelProfile.isVerified ? "100%" : "Under Review", icon: TrendingUp, color: "text-blue-400", bg: "bg-blue-400/10" },
+  const stats: { name: string; value: string; icon: RealIconName; color: string; bg: string }[] = [
+    { name: "Total Roster", value: `${rosterCount} Artists`, icon: "users", color: "text-secondary", bg: "bg-secondary/10" },
+    { name: "Global Plays", value: totalStreams > 0 ? formatNum(totalStreams) : "0", icon: "headphones", color: "text-primary", bg: "bg-primary/10" },
+    { name: "Quarterly Revenue", value: `₹${totalRevenue > 0 ? formatNum(totalRevenue) : "0"}`, icon: "payout", color: "text-green-400", bg: "bg-green-400/10" },
+    { name: "Account Health", value: labelProfile.isVerified ? "100%" : "Under Review", icon: "chart", color: "text-blue-400", bg: "bg-blue-400/10" },
   ];
 
   // Fetch top performers (artists who have releases under this label)
@@ -116,7 +109,7 @@ export default async function LabelDashboardPage() {
           <div key={stat.name} className="glass p-6 rounded-3xl border border-white/5 hover:border-white/10 transition-all group">
             <div className="flex items-center justify-between mb-4">
                <div className={`p-3 rounded-2xl ${stat.bg}`}>
-                  <stat.icon className={`w-5 h-5 ${stat.color}`} />
+                  <RealIcon name={stat.icon} size={20} />
                </div>
                <span className="text-[10px] font-black uppercase tracking-widest text-white/10">30D</span>
             </div>
@@ -131,7 +124,7 @@ export default async function LabelDashboardPage() {
         <div className="lg:col-span-2 space-y-6">
            <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold text-white italic flex items-center gap-2">
-                 <Users className="w-5 h-5 text-secondary" /> Top Performers
+                 <RealIcon name="users" size={20} /> Top Performers
               </h2>
               <Link href="/dashboard/label/roster" className="text-[10px] font-black uppercase tracking-widest text-secondary hover:underline">Full Roster</Link>
            </div>
@@ -174,7 +167,7 @@ export default async function LabelDashboardPage() {
               ) : (
                 <div className="p-20 text-center space-y-4">
                   <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto">
-                    <Users className="w-8 h-8 text-white/20" />
+                    <RealIcon name="users" size={32} className="opacity-65" />
                   </div>
                   <div className="space-y-1">
                     <p className="text-white font-bold italic tracking-tight">No Performers Yet</p>
@@ -207,13 +200,15 @@ export default async function LabelDashboardPage() {
                 </div>
               ) : (
                 <div className="py-10 text-center space-y-3">
-                   <Globe className="w-10 h-10 text-white/10 mx-auto" />
+                   <div className="mx-auto flex justify-center">
+                      <RealIcon name="globe" size={40} className="opacity-60" />
+                   </div>
                    <p className="text-[10px] font-black uppercase tracking-widest text-white/20">No Geographic Data</p>
                 </div>
               )}
               
               <div className="bg-white/5 p-6 rounded-3xl border border-white/10 flex items-center gap-4 group cursor-pointer hover:border-secondary transition-all">
-                 <Globe className="w-8 h-8 text-secondary group-hover:scale-110 transition-transform" />
+                 <RealIcon name="globe" size={32} className="group-hover:scale-110 transition-transform shrink-0" />
                  <div>
                     <p className="text-xs font-black text-white uppercase tracking-tighter">Global Footprint</p>
                     <p className="text-[10px] text-white/40 font-sans mt-0.5">Explore full geographic data</p>
