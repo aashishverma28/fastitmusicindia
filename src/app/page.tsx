@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { Play, Pause, SkipForward, ArrowRight, Activity, Headset, Volume2, Sparkles, Star } from "lucide-react";
 import { ScribbleUnderline, ScribbleUnderlineDouble, CurlyArrow, HandDrawnCircle, BadgeStamp, SketchyStar, SparkleDoodle } from "@/components/shared/Doodles";
 import { VinylCard } from "@/components/shared/VinylCard";
+import DspPartnersSection from "@/components/shared/DspPartnersSection";
 import { useAudioStore } from "@/lib/store/useAudioStore";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { useRouter } from "next/navigation";
@@ -480,19 +481,7 @@ export default function Home() {
       <div className="h-4 w-full pop-stripes border-y-2 border-white z-20" />
 
       {/* Platform Partners */}
-      <section className="py-24 bg-black/40 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-8 text-center relative z-10">
-          <h2 className="text-sm font-display font-black text-white/30 uppercase tracking-[0.3em] mb-16">Global Reach Across All DSP Platforms</h2>
-          <div className="flex flex-wrap justify-center items-center gap-12 md:gap-24 opacity-70 grayscale hover:grayscale-0 transition-all duration-500">
-            {["Spotify", "Apple Music", "YouTube", "JioSaavn", "Gaana", "Amazon Music"].map((p, idx) => (
-              <div key={idx} className="flex items-center gap-3.5 hover:scale-105 transition-transform duration-300">
-                <div className="w-3 h-3 bg-primary border border-white" />
-                <span className="font-black text-xl text-white tracking-tight">{p}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <DspPartnersSection />
 
       {/* CTA Section (Bento Style neubrutalist) */}
       <section className="py-32 px-8 max-w-7xl mx-auto w-full relative">
