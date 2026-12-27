@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Image from "next/image";
 import ResetPasswordButton from "@/components/admin/ResetPasswordButton";
+import DeleteEntityButton from "@/components/admin/DeleteEntityButton";
 import { RealIcon } from "@/components/shared/RealIcon";
 
 export default async function AdminLabelsPage() {
@@ -73,11 +74,19 @@ export default async function AdminLabelsPage() {
             </div>
 
             {/* Actions */}
-            <div className="flex flex-col gap-2 items-end min-w-[200px] w-full md:w-auto pt-4 md:pt-0 border-t md:border-t-0 border-white/10">
+            <div className="flex flex-col gap-2 items-end min-w-[220px] w-full md:w-auto pt-4 md:pt-0 border-t md:border-t-0 border-white/10">
               <div className="text-xs text-white/40 mb-2">
                 Joined {new Date(label.createdAt).toLocaleDateString()}
               </div>
-              <ResetPasswordButton email={label.user.email} />
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <ResetPasswordButton email={label.user.email} />
+                <DeleteEntityButton
+                  entityType="label"
+                  entityId={label.userId}
+                  entityName={label.labelName}
+                  detailText={label.user.email}
+                />
+              </div>
             </div>
           </div>
         ))}

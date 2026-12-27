@@ -14,6 +14,7 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import { getReleaseStatusMeta, ReleaseStatusValue } from "@/lib/release-status";
+import DeleteEntityButton from "@/components/admin/DeleteEntityButton";
 
 export interface AdminReleaseItem {
   id: string;
@@ -55,26 +56,29 @@ const ADMIN_TABS: Array<{ key: string; label: string; statuses?: string[] }> = [
 
 export default function AdminReleasesTable({
   releases,
+  detailBasePath = "/dashboard/admin/releases",
 }: {
   releases: AdminReleaseItem[];
+  detailBasePath?: string;
 }) {
+  const [releaseList, setReleaseList] = useState<AdminReleaseItem[]>(releases);
   const [activeTab, setActiveTab] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
 
   const countsByTab = useMemo(() => {
-    const counts: Record<string, number> = { ALL: releases.length };
+    const counts: Record<string, number> = { ALL: releaseList.length };
     for (const tab of ADMIN_TABS) {
       if (!tab.statuses) continue;
-      counts[tab.key] = releases.filter((r) => tab.statuses!.includes(r.status)).length;
+      counts[tab.key] = releaseList.filter((r) => tab.statuses!.includes(r.status)).length;
     }
     return counts;
-  }, [releases]);
+  }, [releaseList]);
 
   const filteredReleases = useMemo(() => {
     const selectedTab = ADMIN_TABS.find((t) => t.key === activeTab);
     const q = searchQuery.trim().toLowerCase();
 
-    return releases.filter((rel) => {
+    return releaseList.filter((rel) => {
       if (selectedTab?.statuses && !selectedTab.statuses.includes(rel.status)) {
         return false;
       }
@@ -88,7 +92,7 @@ export default function AdminReleasesTable({
         (rel.label?.labelName || "").toLowerCase().includes(q)
       );
     });
-  }, [releases, activeTab, searchQuery]);
+  }, [releaseList, activeTab, searchQuery]);
 
   const renderStatusIcon = (status: string) => {
     switch (status) {
@@ -245,10 +249,20 @@ export default function AdminReleasesTable({
                     })}
                   </div>
 
-                  <div className="md:col-span-1 text-right">
+                  <div className="md:col-span-1 text-right flex items-center justify-end gap-2">
+                    <DeleteEntityButton
+                      entityType="release"
+                      entityId={rel.id}
+                      entityName={rel.title}
+                      detailText={`by ${rel.artist.stageName}`}
+                      compact
+                      onDeleted={(deletedId) => {
+                        setReleaseList((prev) => prev.filter((item) => item.id !== deletedId));
+                      }}
+                    />
                     <Link
-                      href={`/dashboard/admin/releases/${rel.id}`}
-                      className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/5 border border-white/5 text-white/40 hover:text-white hover:bg-white/10 hover:border-secondary/30 transition-all"
+                      href={`${detailBasePath}/${rel.id}`}
+                      className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/5 border border-white/5 text-white/40 hover:text-white hover:bg-white/10 hover:border-secondary/30 transition-all"
                       title="Open release review"
                     >
                       <ChevronRight className="w-5 h-5" />

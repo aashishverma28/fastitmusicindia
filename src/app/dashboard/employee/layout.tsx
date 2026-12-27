@@ -13,6 +13,7 @@ const NAV_ITEMS: { label: string; icon: RealIconName; href: string }[] = [
   { label: "Overview",     icon: "home",      href: "/dashboard/employee" },
   { label: "Artists",      icon: "mic",       href: "/dashboard/employee/artists" },
   { label: "Labels",       icon: "label",     href: "/dashboard/employee/labels" },
+  { label: "Releases",     icon: "music",     href: "/dashboard/employee/releases" },
   { label: "Applications", icon: "file",      href: "/dashboard/employee/applications" },
   { label: "Finance",      icon: "payout",    href: "/dashboard/employee/finance" },
   { label: "Settings",     icon: "settings",  href: "/dashboard/employee/settings" },

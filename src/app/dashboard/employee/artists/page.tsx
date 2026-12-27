@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Mic, Search, Users } from "lucide-react";
 import { Skeleton } from "@/components/shared/Skeleton";
 import ResetPasswordButton from "@/components/admin/ResetPasswordButton";
+import DeleteEntityButton from "@/components/admin/DeleteEntityButton";
 
 export default function EmployeeArtistsPage() {
   const [artists, setArtists] = useState<any[]>([]);
@@ -124,8 +125,17 @@ export default function EmployeeArtistsPage() {
                 {artist.artistProfile?.city ? `${artist.artistProfile.city}, ${artist.artistProfile.state || ""}` : "Unknown"} 
               </div>
 
-              <div className="col-span-12 md:col-span-3 flex justify-end items-center gap-3">
+              <div className="col-span-12 md:col-span-3 flex justify-end items-center gap-2 flex-wrap">
                 <ResetPasswordButton email={artist.email} />
+                <DeleteEntityButton
+                  entityType="artist"
+                  entityId={artist.id}
+                  entityName={artist.artistProfile?.stageName || artist.username || artist.email}
+                  detailText={artist.email}
+                  onDeleted={(deletedId) => {
+                    setArtists((prev) => prev.filter((item) => item.id !== deletedId));
+                  }}
+                />
               </div>
             </div>
           ))

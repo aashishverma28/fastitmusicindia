@@ -14,13 +14,14 @@ function isValidStatus(status: string | null | undefined): status is ReleaseStat
 
 async function parseStatusPayload(
   request: Request
-): Promise<{ status: string; adminFeedback?: string; isJsonRequest: boolean }> {
+): Promise<{ status: string; adminFeedback?: string; returnTo?: string; isJsonRequest: boolean }> {
   const contentType = request.headers.get("content-type") || "";
   if (contentType.includes("application/json")) {
     const body = await request.json();
     return {
       status: typeof body.status === "string" ? body.status.trim() : "",
       adminFeedback: typeof body.adminFeedback === "string" ? body.adminFeedback.trim() : undefined,
+      returnTo: typeof body.returnTo === "string" ? body.returnTo.trim() : undefined,
       isJsonRequest: true,
     };
   }
@@ -28,11 +29,16 @@ async function parseStatusPayload(
   const formData = await request.formData();
   const statusField = formData.get("status");
   const feedbackField = formData.get("adminFeedback");
+  const returnToField = formData.get("returnTo");
   return {
     status: typeof statusField === "string" ? statusField.trim() : "",
     adminFeedback:
       feedbackField !== null && typeof feedbackField === "string"
         ? feedbackField.trim()
+        : undefined,
+    returnTo:
+      returnToField !== null && typeof returnToField === "string"
+        ? returnToField.trim()
         : undefined,
     isJsonRequest: false,
   };
@@ -54,7 +60,7 @@ async function handleStatusUpdate(
     }
 
     const { id } = await params;
-    const { status, adminFeedback, isJsonRequest } = await parseStatusPayload(request);
+    const { status, adminFeedback, returnTo, isJsonRequest } = await parseStatusPayload(request);
 
     if (!isValidStatus(status)) {
       return NextResponse.json({ error: "Invalid status" }, { status: 400 });
@@ -164,8 +170,13 @@ async function handleStatusUpdate(
       return NextResponse.json({ success: true, release: updatedRelease });
     }
 
+    const safeReturnPath =
+      returnTo && /^\/dashboard\/(admin|employee)\/releases\/[a-zA-Z0-9_-]+$/.test(returnTo)
+        ? returnTo
+        : `/dashboard/admin/releases/${id}`;
+
     return NextResponse.redirect(
-      new URL(`/dashboard/admin/releases/${id}?updated=true&status=${status}`, request.url),
+      new URL(`${safeReturnPath}?updated=true&status=${status}`, request.url),
       303
     );
   } catch (error) {

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Building2, Search } from "lucide-react";
 import { Skeleton } from "@/components/shared/Skeleton";
 import ResetPasswordButton from "@/components/admin/ResetPasswordButton";
+import DeleteEntityButton from "@/components/admin/DeleteEntityButton";
 
 export default function EmployeeLabelsPage() {
   const [labels, setLabels] = useState<any[]>([]);
@@ -124,8 +125,17 @@ export default function EmployeeLabelsPage() {
                 {label.labelProfile?.contactPersonName || "Unknown"} 
               </div>
 
-              <div className="col-span-12 md:col-span-3 flex justify-end items-center gap-3">
+              <div className="col-span-12 md:col-span-3 flex justify-end items-center gap-2 flex-wrap">
                 <ResetPasswordButton email={label.email} />
+                <DeleteEntityButton
+                  entityType="label"
+                  entityId={label.id}
+                  entityName={label.labelProfile?.labelName || label.username || label.email}
+                  detailText={label.email}
+                  onDeleted={(deletedId) => {
+                    setLabels((prev) => prev.filter((item) => item.id !== deletedId));
+                  }}
+                />
               </div>
             </div>
           ))
