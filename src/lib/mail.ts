@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { getPublicSiteUrl } from "@/lib/site-url";
 
 export interface MailSendResult {
   success: boolean;
@@ -16,7 +17,7 @@ function getFromEmail(): string {
 }
 
 function getLoginUrl(): string {
-  return `${process.env.NEXTAUTH_URL || "https://fastitmusic.in"}/login`;
+  return `${getPublicSiteUrl()}/login`;
 }
 
 function getResendClient(): Resend | null {
@@ -349,7 +350,7 @@ export async function sendReleaseRejectionEmail(
   userName: string,
   adminFeedback?: string
 ): Promise<MailSendResult> {
-  const dashboardUrl = `${process.env.NEXTAUTH_URL || "https://fastitmusic.in"}/dashboard`;
+  const dashboardUrl = `${getPublicSiteUrl()}/dashboard`;
 
   const html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">

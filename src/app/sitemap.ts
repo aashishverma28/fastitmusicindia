@@ -1,8 +1,9 @@
 import { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
+import { getPublicSiteUrl } from "@/lib/site-url";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "https://fastitmusic.in";
+  const baseUrl = getPublicSiteUrl();
 
   // Core static routes with rich image attachments for Google Image Search
   const staticUrls: MetadataRoute.Sitemap = [
