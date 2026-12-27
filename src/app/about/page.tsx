@@ -146,12 +146,13 @@ export default function AboutPage() {
             {/* Visual Tape effect on mission image container */}
             <div className="relative aspect-square rounded-none overflow-hidden border-3 border-white shadow-[6px_6px_0px_0px_#ffc301] bg-black">
               <Image 
-                src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?q=80&w=2070&auto=format&fit=crop" 
-                alt="Fastit Mission" 
+                src="/about-mission.png" 
+                alt="Fastit Music India independent record label & global distribution artwork" 
                 fill 
+                sizes="(max-width: 1024px) 100vw, 42vw"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"></div>
               <div className="absolute bottom-6 left-6 right-6 p-6 border-2 border-white bg-black shadow-md">
                  <p className="text-white font-bold leading-snug mb-2 italic text-sm">&quot;Our goal is to be a continuous mission finding the next musical talents.&quot;</p>
                  <p className="text-primary text-[10px] font-black uppercase tracking-widest">— Fastit Philosophy</p>
