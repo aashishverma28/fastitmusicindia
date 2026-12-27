@@ -82,7 +82,16 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
                  {linkedUser.username ? linkedUser.username[0].toUpperCase() : linkedUser.email[0].toUpperCase()}
               </div>
               <div className="space-y-1">
-                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/60">Account Issued</p>
+                 <div className="flex flex-wrap items-center gap-2">
+                   <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/60">Account Issued</p>
+                   <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
+                     application.credentialsSent
+                       ? "bg-green-500/10 text-green-400 border-green-500/20"
+                       : "bg-amber-500/10 text-amber-300 border-amber-500/30"
+                   }`}>
+                     {application.credentialsSent ? "Credentials Emailed" : "Email Not Sent — Resend Needed"}
+                   </span>
+                 </div>
                  <h2 className="text-2xl font-black text-white italic">
                    {linkedUser.username || `@${linkedUser.email.split('@')[0]}`}
                  </h2>

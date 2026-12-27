@@ -1,16 +1,197 @@
 import { Resend } from "resend";
 
-const resend = (() => {
-  const key = process.env.RESEND_API_KEY;
-  if (key) {
-    console.log("[MAIL] Resend client initialized with key:", `${key.substring(0, 6)}...${key.substring(key.length - 4)}`);
-    return new Resend(key);
-  }
-  console.warn("[MAIL] Resend API key missing, running in MOCK mode");
-  return null;
-})();
+export interface MailSendResult {
+  success: boolean;
+  mocked?: boolean;
+  error?: string;
+  data?: { id?: string } | null;
+}
 
-const FROM_EMAIL = "Fastit Music India <onboarding@fastitmusic.in>";
+const DEFAULT_FROM_EMAIL = "Fastit Music India <onboarding@fastitmusic.in>";
+const DEFAULT_REPLY_TO = "support@fastitmusic.in";
+
+function getFromEmail(): string {
+  const configured = process.env.RESEND_FROM_EMAIL?.trim();
+  return configured || DEFAULT_FROM_EMAIL;
+}
+
+function getLoginUrl(): string {
+  return `${process.env.NEXTAUTH_URL || "https://fastitmusic.in"}/login`;
+}
+
+function getResendClient(): Resend | null {
+  const key = process.env.RESEND_API_KEY?.trim();
+  if (!key) {
+    return null;
+  }
+  return new Resend(key);
+}
+
+/**
+ * Normalizes Resend API / SDK errors into an actionable error message for server logs and UI alerts.
+ */
+export function formatMailError(error: unknown): string {
+  if (!error) return "Unknown email delivery error.";
+  if (typeof error === "string") return error;
+  if (typeof error === "object") {
+    const errObj = error as { message?: string; name?: string; statusCode?: number };
+    const msg = errObj.message || errObj.name || "Email provider rejected the request.";
+    if (/api key is invalid/i.test(msg)) {
+      return "Resend rejected RESEND_API_KEY (API key is invalid). Update RESEND_API_KEY in .env and your live host settings.";
+    }
+    if (/domain.*not verified|not verified/i.test(msg)) {
+      return "Sender domain fastitmusic.in is not verified in Resend. Verify DKIM/SPF DNS records in Resend Domains.";
+    }
+    return errObj.statusCode ? `${msg} (HTTP ${errObj.statusCode})` : msg;
+  }
+  return "Failed to send email.";
+}
+
+interface SendResendParams {
+  to: string;
+  subject: string;
+  html: string;
+  text?: string;
+  mockSummary: string;
+}
+
+async function sendResendEmail({
+  to,
+  subject,
+  html,
+  text,
+  mockSummary,
+}: SendResendParams): Promise<MailSendResult> {
+  const resend = getResendClient();
+  const recipient = to.trim();
+
+  if (!resend) {
+    if (process.env.NODE_ENV === "production") {
+      const missingError = "RESEND_API_KEY is missing in production environment variables.";
+      console.error("[MAIL ERROR]", missingError);
+      return { success: false, error: missingError };
+    }
+    console.log("-----------------------------------------");
+    console.log("[MOCK MAIL] To:", recipient);
+    console.log("[MOCK MAIL] Subject:", subject);
+    console.log("[MOCK MAIL] Content:", mockSummary);
+    console.log("-----------------------------------------");
+    return { success: true, mocked: true };
+  }
+
+  try {
+    const { data, error } = await resend.emails.send({
+      from: getFromEmail(),
+      to: [recipient],
+      replyTo: DEFAULT_REPLY_TO,
+      subject,
+      html,
+      text,
+    });
+
+    if (error) {
+      const formatted = formatMailError(error);
+      console.error("[MAIL ERROR]", formatted, error);
+      return { success: false, error: formatted };
+    }
+
+    return { success: true, data };
+  } catch (err) {
+    const formatted = formatMailError(err);
+    console.error("[MAIL EXCEPTION]", formatted, err);
+    return { success: false, error: formatted };
+  }
+}
+
+/**
+ * Checks whether RESEND_API_KEY is accepted by Resend and whether the sender domain is verified.
+ */
+export async function checkMailHealth(): Promise<{
+  configured: boolean;
+  validKey: boolean;
+  sendingOnly?: boolean;
+  fromEmail: string;
+  domain: string;
+  domainVerified: boolean;
+  domainStatus: string | null;
+  error?: string;
+}> {
+  const fromEmail = getFromEmail();
+  const domainMatch = fromEmail.match(/@([^>\s]+)/);
+  const domain = domainMatch ? domainMatch[1].toLowerCase() : "fastitmusic.in";
+  const resend = getResendClient();
+
+  if (!resend) {
+    return {
+      configured: false,
+      validKey: false,
+      fromEmail,
+      domain,
+      domainVerified: false,
+      domainStatus: null,
+      error: "RESEND_API_KEY is not set in environment variables.",
+    };
+  }
+
+  try {
+    const { data, error } = await resend.domains.list();
+    if (error) {
+      const errObj = error as { name?: string; message?: string };
+      if (
+        errObj.name === "restricted_api_key" ||
+        /restricted to only send emails/i.test(errObj.message || "")
+      ) {
+        return {
+          configured: true,
+          validKey: true,
+          sendingOnly: true,
+          fromEmail,
+          domain,
+          domainVerified: true,
+          domainStatus: "sending_access_only",
+        };
+      }
+      return {
+        configured: true,
+        validKey: false,
+        fromEmail,
+        domain,
+        domainVerified: false,
+        domainStatus: null,
+        error: formatMailError(error),
+      };
+    }
+
+    const domains = Array.isArray(data?.data) ? data.data : [];
+    const matchedDomain = domains.find((d) => d.name.toLowerCase() === domain);
+    const domainStatus = matchedDomain?.status || null;
+    const domainVerified = domainStatus === "verified";
+
+    return {
+      configured: true,
+      validKey: true,
+      fromEmail,
+      domain,
+      domainVerified,
+      domainStatus,
+      error: !matchedDomain
+        ? `Domain ${domain} was not found in this Resend account.`
+        : !domainVerified
+          ? `Domain ${domain} status is "${domainStatus}" (expected "verified").`
+          : undefined,
+    };
+  } catch (err) {
+    return {
+      configured: true,
+      validKey: false,
+      fromEmail,
+      domain,
+      domainVerified: false,
+      domainStatus: null,
+      error: formatMailError(err),
+    };
+  }
+}
 
 /**
  * Sends an approval email to the applicant with their new credentials.
@@ -19,8 +200,8 @@ export async function sendApprovalEmail(
   email: string,
   password: string,
   username: string
-) {
-  const loginUrl = `${process.env.NEXTAUTH_URL || "https://fastitmusic.in"}/login`;
+): Promise<MailSendResult> {
+  const loginUrl = getLoginUrl();
 
   const html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
@@ -45,33 +226,67 @@ export async function sendApprovalEmail(
     </div>
   `;
 
-  if (!resend) {
-    console.log("-----------------------------------------");
-    console.log("[MOCK MAIL] To:", email);
-    console.log("[MOCK MAIL] Subject: Your Fastit Music Application was Approved!");
-    console.log("[MOCK MAIL] Content:", `User: ${username}, Password: ${password}`);
-    console.log("-----------------------------------------");
-    return { success: true, mocked: true };
-  }
+  const text = [
+    "Congratulations! Your application for Fastit Music India has been approved.",
+    "",
+    "Login Credentials:",
+    `Email / Username: ${email} (or ${username})`,
+    `Temporary Password: ${password}`,
+    "",
+    `Login URL: ${loginUrl}`,
+    "For security reasons, please change your password after your first login.",
+    "",
+    "Questions? Contact support@fastitmusic.in",
+  ].join("\n");
 
-  try {
-    const { data, error } = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: [email],
-      subject: "Welcome to Fastit Music India | Your Account is Ready",
-      html: html,
-    });
+  return sendResendEmail({
+    to: email,
+    subject: "Welcome to Fastit Music India | Your Account is Ready",
+    html,
+    text,
+    mockSummary: `User: ${username}, Password: ${password}`,
+  });
+}
 
-    if (error) {
-      console.error("[MAIL ERROR]", error);
-      return { success: false, error };
-    }
+/**
+ * Sends an approval notification when the applicant already had an existing portal account.
+ */
+export async function sendExistingUserApprovalEmail(
+  email: string,
+  username: string,
+  applicationType: "ARTIST" | "LABEL" | string
+): Promise<MailSendResult> {
+  const loginUrl = getLoginUrl();
+  const accountKind = applicationType === "LABEL" ? "Label" : "Artist";
 
-    return { success: true, data };
-  } catch (err) {
-    console.error("[MAIL EXCEPTION]", err);
-    return { success: false, error: err };
-  }
+  const html = `
+    <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
+      <h2 style="color: #FFD209;">Application Approved! 🚀</h2>
+      <p>Great news! Your ${accountKind} application for <strong>Fastit Music India</strong> has been approved.</p>
+      <p>Because an account already exists for <strong>${email}</strong>${username ? ` (${username})` : ""}, you can sign in using your existing password or reset it on the login page.</p>
+      
+      <a href="${loginUrl}" style="display: inline-block; background: #FFD209; color: #000; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: bold; margin-top: 20px;">
+        Login to Dashboard
+      </a>
+
+      <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;" />
+      <p style="font-size: 12px; color: #999;">If you need a new temporary password, use "Forgot Password" or contact support@fastitmusic.in</p>
+    </div>
+  `;
+
+  const text = [
+    `Your ${accountKind} application for Fastit Music India has been approved.`,
+    `Sign in at ${loginUrl} using your existing password for ${email}${username ? ` (${username})` : ""}.`,
+    "Need help? Contact support@fastitmusic.in",
+  ].join("\n");
+
+  return sendResendEmail({
+    to: email,
+    subject: `Fastit Music India | ${accountKind} Application Approved`,
+    html,
+    text,
+    mockSummary: `Existing user approved: ${email} (${username})`,
+  });
 }
 
 /**
@@ -81,8 +296,8 @@ export async function sendPasswordResetEmail(
   email: string,
   newPassword: string,
   username?: string
-) {
-  const loginUrl = `${process.env.NEXTAUTH_URL || "https://fastitmusic.in"}/login`;
+): Promise<MailSendResult> {
+  const loginUrl = getLoginUrl();
 
   const html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
@@ -107,33 +322,22 @@ export async function sendPasswordResetEmail(
     </div>
   `;
 
-  if (!resend) {
-    console.log("-----------------------------------------");
-    console.log("[MOCK MAIL] To:", email);
-    console.log("[MOCK MAIL] Subject: Fastit Music - Password Reset");
-    console.log("[MOCK MAIL] Content:", `New Password: ${newPassword}`);
-    console.log("-----------------------------------------");
-    return { success: true, mocked: true };
-  }
+  const text = [
+    `Hello ${username || email},`,
+    "Your password for Fastit Music India has been reset.",
+    `Email / Username: ${email}${username ? ` (or ${username})` : ""}`,
+    `New Password: ${newPassword}`,
+    `Login URL: ${loginUrl}`,
+    "Please log in immediately and change your password in account settings.",
+  ].join("\n");
 
-  try {
-    const { data, error } = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: [email],
-      subject: "Fastit Music India | Password Reset",
-      html: html,
-    });
-
-    if (error) {
-      console.error("[MAIL ERROR]", error);
-      return { success: false, error };
-    }
-
-    return { success: true, data };
-  } catch (err) {
-    console.error("[MAIL EXCEPTION]", err);
-    return { success: false, error: err };
-  }
+  return sendResendEmail({
+    to: email,
+    subject: "Fastit Music India | Password Reset",
+    html,
+    text,
+    mockSummary: `New Password: ${newPassword}`,
+  });
 }
 
 /**
@@ -144,7 +348,7 @@ export async function sendReleaseRejectionEmail(
   releaseTitle: string,
   userName: string,
   adminFeedback?: string
-) {
+): Promise<MailSendResult> {
   const dashboardUrl = `${process.env.NEXTAUTH_URL || "https://fastitmusic.in"}/dashboard`;
 
   const html = `
@@ -171,35 +375,12 @@ export async function sendReleaseRejectionEmail(
     </div>
   `;
 
-  if (!resend) {
-    console.log("-----------------------------------------");
-    console.log("[MOCK MAIL] To:", email);
-    console.log("[MOCK MAIL] Subject: Fastit Music - Release Rejected");
-    console.log("[MOCK MAIL] Content:", `Release: ${releaseTitle}, Feedback: ${adminFeedback}`);
-    console.log("-----------------------------------------");
-    return { success: true, mocked: true };
-  }
-
-  try {
-    console.log("[MAIL] Sending email to:", email, "via Resend...");
-    const { data, error } = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: [email],
-      subject: `Action Required: Release Rejected - ${releaseTitle}`,
-      html: html,
-    });
-
-    if (error) {
-      console.error("[MAIL ERROR] Resend API error:", error);
-      return { success: false, error };
-    }
-
-    console.log("[MAIL] Email sent successfully. ID:", data?.id);
-    return { success: true, data };
-  } catch (err) {
-    console.error("[MAIL EXCEPTION] Failed to send email:", err);
-    return { success: false, error: err };
-  }
+  return sendResendEmail({
+    to: email,
+    subject: `Action Required: Release Rejected - ${releaseTitle}`,
+    html,
+    mockSummary: `Release: ${releaseTitle}, Feedback: ${adminFeedback}`,
+  });
 }
 
 /**
@@ -209,7 +390,7 @@ export async function sendJobApplicationConfirmation(
   email: string,
   name: string,
   roleTitle: string
-) {
+): Promise<MailSendResult> {
   const html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
       <h2 style="color: #f00a88;">Application Received! 📝</h2>
@@ -229,31 +410,12 @@ export async function sendJobApplicationConfirmation(
     </div>
   `;
 
-  if (!resend) {
-    console.log("-----------------------------------------");
-    console.log("[MOCK MAIL] To:", email);
-    console.log("[MOCK MAIL] Subject: Application Received - " + roleTitle);
-    console.log("[MOCK MAIL] Content: Candidate confirmation sent.");
-    console.log("-----------------------------------------");
-    return { success: true, mocked: true };
-  }
-
-  try {
-    const { data, error } = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: [email],
-      subject: `Fastit Music India | Application Received - ${roleTitle}`,
-      html: html,
-    });
-    if (error) {
-      console.error("[MAIL ERROR]", error);
-      return { success: false, error };
-    }
-    return { success: true, data };
-  } catch (err) {
-    console.error("[MAIL EXCEPTION]", err);
-    return { success: false, error: err };
-  }
+  return sendResendEmail({
+    to: email,
+    subject: `Fastit Music India | Application Received - ${roleTitle}`,
+    html,
+    mockSummary: "Candidate confirmation sent.",
+  });
 }
 
 /**
@@ -264,7 +426,7 @@ export async function sendJobApplicationStatusUpdate(
   name: string,
   roleTitle: string,
   status: string
-) {
+): Promise<MailSendResult> {
   const statusLabel = status.toUpperCase();
   let statusText = "";
   let statusColor = "#ffc301"; // Yellow for pending/review
@@ -298,31 +460,12 @@ export async function sendJobApplicationStatusUpdate(
     </div>
   `;
 
-  if (!resend) {
-    console.log("-----------------------------------------");
-    console.log("[MOCK MAIL] To:", email);
-    console.log("[MOCK MAIL] Subject: Application Status Update - " + roleTitle);
-    console.log("[MOCK MAIL] Content: Status changed to " + statusLabel);
-    console.log("-----------------------------------------");
-    return { success: true, mocked: true };
-  }
-
-  try {
-    const { data, error } = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: [email],
-      subject: `Fastit Music India | Application Status Update - ${roleTitle}`,
-      html: html,
-    });
-    if (error) {
-      console.error("[MAIL ERROR]", error);
-      return { success: false, error };
-    }
-    return { success: true, data };
-  } catch (err) {
-    console.error("[MAIL EXCEPTION]", err);
-    return { success: false, error: err };
-  }
+  return sendResendEmail({
+    to: email,
+    subject: `Fastit Music India | Application Status Update - ${roleTitle}`,
+    html,
+    mockSummary: `Status changed to ${statusLabel}`,
+  });
 }
 
 /**
@@ -332,7 +475,7 @@ export async function sendOfferLetterEmail(
   email: string,
   name: string,
   roleTitle: string
-) {
+): Promise<MailSendResult> {
   const currentDate = new Date().toLocaleDateString("en-IN", {
     day: "numeric", month: "long", year: "numeric"
   });
@@ -387,30 +530,10 @@ export async function sendOfferLetterEmail(
     </div>
   `;
 
-  if (!resend) {
-    console.log("-----------------------------------------");
-    console.log("[MOCK MAIL] To:", email);
-    console.log("[MOCK MAIL] Subject: Official Offer Letter - " + roleTitle);
-    console.log("[MOCK MAIL] Content: Offer letter sent successfully!");
-    console.log("-----------------------------------------");
-    return { success: true, mocked: true };
-  }
-
-  try {
-    const { data, error } = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: [email],
-      subject: `Official Offer of Employment | ${roleTitle} - Fastit Music India`,
-      html: html,
-    });
-    if (error) {
-      console.error("[MAIL ERROR]", error);
-      return { success: false, error };
-    }
-    return { success: true, data };
-  } catch (err) {
-    console.error("[MAIL EXCEPTION]", err);
-    return { success: false, error: err };
-  }
+  return sendResendEmail({
+    to: email,
+    subject: `Official Offer of Employment | ${roleTitle} - Fastit Music India`,
+    html,
+    mockSummary: "Offer letter sent successfully!",
+  });
 }
-
