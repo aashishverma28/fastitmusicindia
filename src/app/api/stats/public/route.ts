@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { getPublicApiHeaders } from "@/lib/cache-headers";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function GET() {
   try {
@@ -20,20 +21,23 @@ export async function GET() {
     // Total supported streaming portals (Spotify, Apple Music, JioSaavn, Gaana, YouTube, Amazon Music, Wynk, Hungama, Instagram, TikTok, etc.)
     const totalPortals = 150;
 
-    return NextResponse.json({
-      success: true,
-      stats: {
-        artists: totalArtists,
-        tracks: totalTracks,
-        portals: totalPortals,
+    return NextResponse.json(
+      {
+        success: true,
+        stats: {
+          artists: totalArtists,
+          tracks: totalTracks,
+          portals: totalPortals,
+        },
+        raw: {
+          artistProfiles: artistProfileCount,
+          userArtists: userArtistCount,
+          tracks: trackCount,
+          releases: releaseCount,
+        },
       },
-      raw: {
-        artistProfiles: artistProfileCount,
-        userArtists: userArtistCount,
-        tracks: trackCount,
-        releases: releaseCount,
-      }
-    });
+      { headers: getPublicApiHeaders() }
+    );
   } catch (error: any) {
     console.error("Public stats fetch error:", error);
     // Fallback if database connection temporarily times out

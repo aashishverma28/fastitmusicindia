@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { getPublicApiHeaders } from "@/lib/cache-headers";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function GET(
   req: Request,
@@ -47,7 +48,7 @@ export async function GET(
       ]
     };
 
-    return NextResponse.json({ release: formattedRelease });
+    return NextResponse.json({ release: formattedRelease }, { headers: getPublicApiHeaders() });
   } catch (error: any) {
     console.error("Public release detail fetch error:", error);
     return NextResponse.json({ error: "Failed to fetch release detail" }, { status: 500 });

@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { SUPABASE_UPLOAD_CACHE_CONTROL_SECONDS } from "@/lib/cache-headers";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
@@ -21,9 +22,12 @@ export async function uploadFile(
   const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
   const filePath = folder ? `${folder}/${fileName}` : fileName;
 
-  const { error: uploadError, data } = await supabase.storage
+  const { error: uploadError } = await supabase.storage
     .from(bucket)
-    .upload(filePath, file);
+    .upload(filePath, file, {
+      cacheControl: SUPABASE_UPLOAD_CACHE_CONTROL_SECONDS,
+      upsert: false,
+    });
 
   if (uploadError) {
     throw new Error(`Upload failed: ${uploadError.message}`);

@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { calculateRealFans } from "@/lib/social-fans";
 import { fetchSpotifyArtistDetails } from "@/lib/spotify";
+import { getPublicApiHeaders } from "@/lib/cache-headers";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function GET(
   req: Request,
@@ -165,7 +166,7 @@ export async function GET(
       releases: formattedReleases
     };
 
-    return NextResponse.json({ artist: formattedArtist });
+    return NextResponse.json({ artist: formattedArtist }, { headers: getPublicApiHeaders() });
   } catch (error: any) {
     console.error("Public artist detail fetch error:", error);
     return NextResponse.json({ error: "Failed to fetch artist detail" }, { status: 500 });

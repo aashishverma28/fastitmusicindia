@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { calculateRealFans } from "@/lib/social-fans";
+import { getPublicApiHeaders } from "@/lib/cache-headers";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function GET() {
   try {
@@ -51,7 +52,7 @@ export async function GET() {
       })
     );
 
-    return NextResponse.json({ artists: formattedArtists });
+    return NextResponse.json({ artists: formattedArtists }, { headers: getPublicApiHeaders() });
   } catch (error: any) {
     console.error("Public artists fetch error:", error);
     return NextResponse.json({ error: "Failed to fetch artists" }, { status: 500 });
